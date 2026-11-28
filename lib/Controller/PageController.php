@@ -65,7 +65,7 @@ class PageController extends Controller
 	public function supportUs(): TemplateResponse
 	{
 		\OCP\Util::addStyle($this->appName, 'admin-support-us');
-		return new TemplateResponse($this->appName, 'support-us', []);
+		return new TemplateResponse($this->appName, 'admin-support-us', []);
 	}
 
 	/** Upsell landing for Pro-gated page navigations (LicenseGate). */

@@ -95,7 +95,7 @@ final class Chrome
 					['id' => 'reports',   'label' => $l10n->t('Reports'),   'icon' => 'file-text',       'href' => $r('bookingcheck.report.index')],
 					['id' => 'audit',     'label' => $l10n->t('Audit log'), 'icon' => 'scroll-text',     'href' => $r('bookingcheck.audit.index')],
 					['id' => 'webhooks',  'label' => $l10n->t('Webhooks'),  'icon' => 'activity',        'href' => $r('bookingcheck.webhook.index')],
-					['id' => 'support',   'label' => $l10n->t('Support & us'), 'icon' => 'heart-handshake', 'href' => $r('bookingcheck.page.supportUs')],
+					['id' => 'admin-support-us', 'label' => $l10n->t('Support & us'), 'icon' => 'heart-handshake', 'href' => $r('bookingcheck.page.supportUs')],
 				],
 			),
 		]];
@@ -147,7 +147,7 @@ final class Chrome
 			'resources' => 'layout-grid',
 			'reports' => 'file-text',
 			'audit' => 'scroll-text',
-			'support' => 'heart-handshake',
+			'admin-support-us' => 'heart-handshake',
 			default => 'clipboard-check',
 		};
 	}

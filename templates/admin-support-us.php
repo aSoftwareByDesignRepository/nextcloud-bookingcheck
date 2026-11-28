@@ -31,7 +31,7 @@ $vendorSiteUrl = 'https://nextcloud.software-by-design.de/';
 $_['pageTitle'] = $l->t('Support & us');
 $_['pageHelp'] = $l->t('Bookable help, care retainers and commissioned work — the app itself stays free under the AGPL.');
 $_['pageIcon'] = 'heart-handshake';
-\OCA\BookingCheck\Support\Chrome::apply($_, 'support');
+\OCA\BookingCheck\Support\Chrome::apply($_, 'admin-support-us');
 include __DIR__ . '/common/page-start.php';
 ?>
 

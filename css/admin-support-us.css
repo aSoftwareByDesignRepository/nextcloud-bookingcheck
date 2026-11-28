@@ -11,7 +11,7 @@
 /* === support-us:bck start === */
 
 /* Shell-scoped page root — fill available width (beats stale/cached 56rem caps). */
-#app-content.bck-app--support .bck-support-us-page,
+#app-content.bck-app--admin-support-us .bck-support-us-page,
 .bck-support-us-page {
 	display: flex;
 	flex-direction: column;
@@ -110,7 +110,7 @@
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-#app-content.bck-app--support a.bck-support-us-page__brand-link {
+#app-content.bck-app--admin-support-us a.bck-support-us-page__brand-link {
 	background-color: var(--bck-bg-card) !important;
 	text-decoration: none !important;
 }
@@ -199,7 +199,7 @@
 }
 
 /* Beat #app-content-wrapper ul { padding-left: 1.5rem } — historic chip indent. */
-#app-content.bck-app--support ul.bck-support-us-page__trust {
+#app-content.bck-app--admin-support-us ul.bck-support-us-page__trust {
 	display: flex;
 	flex-direction: column;
 	align-items: stretch;
@@ -217,7 +217,7 @@
 	min-width: 0;
 }
 
-#app-content.bck-app--support ul.bck-support-us-page__trust > li {
+#app-content.bck-app--admin-support-us ul.bck-support-us-page__trust > li {
 	display: flex;
 	align-items: flex-start;
 	gap: 0.55rem;
@@ -234,7 +234,7 @@
 	list-style: none;
 }
 
-#app-content.bck-app--support ul.bck-support-us-page__trust > li::before {
+#app-content.bck-app--admin-support-us ul.bck-support-us-page__trust > li::before {
 	content: "";
 	flex: 0 0 auto;
 	width: 0.65rem;
@@ -323,7 +323,7 @@
 }
 
 /* Page presentation: partner spotlight fills the shell. */
-#app-content.bck-app--support .bck-support-us--page .bck-support-us__primary,
+#app-content.bck-app--admin-support-us .bck-support-us--page .bck-support-us__primary,
 .bck-support-us--page .bck-support-us__primary {
 	max-width: none;
 	display: grid;
@@ -401,7 +401,7 @@
 }
 
 @media (min-width: 900px) {
-	#app-content.bck-app--support .bck-support-us--page .bck-support-us__primary,
+	#app-content.bck-app--admin-support-us .bck-support-us--page .bck-support-us__primary,
 	.bck-support-us--page .bck-support-us__primary {
 		grid-template-columns: minmax(0, 1.65fr) minmax(14rem, 22rem);
 		align-items: center;
@@ -519,7 +519,7 @@
 
 /* Support Us CTAs are bck-btn anchors — reinforce solid surfaces against any
  * leftover link cascade (page-scoped safety net). */
-#app-content.bck-app--support a.bck-support-us__cta.bck-btn--primary {
+#app-content.bck-app--admin-support-us a.bck-support-us__cta.bck-btn--primary {
 	background-color: var(--color-primary-element) !important;
 	border-color: var(--color-primary-element) !important;
 	color: var(--color-primary-element-text) !important;
@@ -527,13 +527,13 @@
 	min-width: 44px !important;
 }
 
-#app-content.bck-app--support a.bck-support-us__cta.bck-btn--primary:hover {
+#app-content.bck-app--admin-support-us a.bck-support-us__cta.bck-btn--primary:hover {
 	background-color: var(--color-primary-element-hover, var(--color-primary-element)) !important;
 	border-color: var(--color-primary-element-hover, var(--color-primary-element)) !important;
 	color: var(--color-primary-element-text) !important;
 }
 
-#app-content.bck-app--support a.bck-support-us__cta.bck-btn--secondary {
+#app-content.bck-app--admin-support-us a.bck-support-us__cta.bck-btn--secondary {
 	background-color: color-mix(in srgb, var(--color-main-background) 82%, var(--color-main-text) 18%) !important;
 	border-color: var(--bck-form-border, var(--color-border-maxcontrast, var(--color-border-dark))) !important;
 	color: var(--bck-text, var(--color-main-text)) !important;
@@ -541,7 +541,7 @@
 	min-width: 44px !important;
 }
 
-#app-content.bck-app--support a.bck-support-us__cta.bck-btn--secondary:hover {
+#app-content.bck-app--admin-support-us a.bck-support-us__cta.bck-btn--secondary:hover {
 	background-color: color-mix(in srgb, var(--color-main-background) 70%, var(--color-main-text) 30%) !important;
 	border-color: var(--color-primary-element, var(--bck-border-strong)) !important;
 	color: var(--bck-text, var(--color-main-text)) !important;
@@ -611,7 +611,7 @@
 		padding: var(--bck-space-5, 1.25rem) var(--bck-space-4, 1rem);
 	}
 
-	#app-content.bck-app--support ul.bck-support-us-page__trust {
+	#app-content.bck-app--admin-support-us ul.bck-support-us-page__trust {
 		width: 100%;
 	}
 
