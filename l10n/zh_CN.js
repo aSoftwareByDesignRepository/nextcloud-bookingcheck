@@ -213,7 +213,7 @@ OC.L10N.register(
 	"Charged back" : "已退款拒付",
 	"Check back soon." : "请稍后再试。",
 	"Check in" : "签到",
-	"Check Partner" : "Check 合作伙伴",
+	"Check Partner" : "Check Partner",
 	"Check your inbox — enter the code from the email." : "请查收收件箱——输入邮件中的验证码。",
 	"Check-in" : "签到",
 	"Check-in code" : "签到码",

@@ -213,7 +213,7 @@ OC.L10N.register(
 	"Charged back" : "Teruggeboekt",
 	"Check back soon." : "Kom later terug.",
 	"Check in" : "Inchecken",
-	"Check Partner" : "Controleer partner",
+	"Check Partner" : "Check Partner",
 	"Check your inbox — enter the code from the email." : "Controleer uw inbox — voer de code uit de e-mail in.",
 	"Check-in" : "Inchecken",
 	"Check-in code" : "Check-incode",

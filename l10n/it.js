@@ -213,7 +213,7 @@ OC.L10N.register(
 	"Charged back" : "Stornato",
 	"Check back soon." : "Torna presto.",
 	"Check in" : "Registra entrata",
-	"Check Partner" : "Controlla socio",
+	"Check Partner" : "Check Partner",
 	"Check your inbox — enter the code from the email." : "Controlli la Sua casella — inserisca il codice dell'email.",
 	"Check-in" : "Check-in",
 	"Check-in code" : "Codice di check-in",
