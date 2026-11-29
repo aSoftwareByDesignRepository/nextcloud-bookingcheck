@@ -411,13 +411,16 @@ class UpgradeBackupService
 	private function deleteSnapshotFolderIfExists(string $snapshotId): void
 	{
 		try {
-			$this->getSnapshotFolder($snapshotId)->delete();
-		} catch (NotFoundException) {
-			// best-effort cleanup — already gone is the expected no-op path
-			$this->logger->debug('Snapshot folder ' . $snapshotId . ' already absent');
+			$folder = $this->getSnapshotFolder($snapshotId);
+		} catch (\Throwable) {
+			return;
+		}
+		try {
+			$folder->delete();
 		} catch (\Throwable $e) {
-			// best-effort cleanup — a failed delete must not abort rotation
-			$this->logger->warning('Snapshot folder delete failed for ' . $snapshotId . ': ' . $e->getMessage());
+			// best-effort: called from rollback paths — a leaked partial
+			// snapshot folder is preferable to masking the original failure.
+			$this->logger->warning('Failed to delete leftover upgrade backup snapshot folder.', ['exception' => $e]);
 		}
 	}
 
@@ -620,11 +623,11 @@ class UpgradeBackupService
 
 		$destPath = $this->getAppDataPath($folderName);
 		try {
-			$this->rootFolder->get($destPath)->delete();
+			$existing = $this->rootFolder->get($destPath);
 		} catch (NotFoundException) {
-			// best-effort clear — an absent destination is the expected path
-			$this->logger->debug('Restore destination ' . $destPath . ' absent');
+			$existing = null;
 		}
+		$existing?->delete();
 
 		try {
 			$source = $snapshotFolder->get($folderName);
@@ -670,8 +673,7 @@ class UpgradeBackupService
 			foreach ($row as $column => $value) {
 				// Generated columns are recomputed by the engine on insert —
 				// writing them explicitly is an SQL error (MySQL/MariaDB 1906,
-				// Postgres 42602-class). bc_* declares none today; the guard
-				// stays for forward-compat.
+				// Postgres 42602-class).
 				if (isset($generatedColumns[(string)$column])) {
 					continue;
 				}
