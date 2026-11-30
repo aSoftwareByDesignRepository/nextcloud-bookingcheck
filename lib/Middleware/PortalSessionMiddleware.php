@@ -71,7 +71,7 @@ class PortalSessionMiddleware extends Middleware
 		}
 		$token = $this->request->getCookie('bck_portal');
 		if ($token === null || $this->sessions->resolve($token) === null) {
-			throw new \OCA\BookingCheck\Exception\UnauthorizedException('portal session required');
+			throw new \OCA\BookingCheck\Exception\UnauthorizedException('portal session required'); // l10n-ok — log detail only; collapses to the fixed localized 'Unauthorized.' envelope/redirect
 		}
 	}
 

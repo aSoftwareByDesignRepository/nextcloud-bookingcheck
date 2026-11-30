@@ -61,6 +61,7 @@ include __DIR__ . '/common/page-start.php';
 							<span class="bck-support-us-page__wordmark-by">BY DESIGN</span>
 						</span>
 					</span>
+					<span class="bck-sr-only"><?php p($l->t('(opens in a new tab)')); ?></span>
 				</a>
 			</div>
 			<?php endif; ?>

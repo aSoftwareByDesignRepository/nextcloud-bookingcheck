@@ -15,7 +15,7 @@ $url = \OCP\Server::get(\OCP\IURLGenerator::class);
 			</p>
 			<a class="bck-btn bck-btn--primary" target="_blank" rel="noopener"
 				href="<?php p($url->linkToRoute('bookingcheck.pubCheckout.start', ['slug' => $o['slug']])); ?>">
-				<?php p($l->t('Book now')); ?></a>
+				<?php p($l->t('Book now')); ?><span class="bck-sr-only"><?php p($l->t('(opens in a new tab)')); ?></span></a>
 		</div>
 	</div>
 </div>

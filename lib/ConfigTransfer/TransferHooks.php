@@ -60,7 +60,7 @@ final class TransferHooks implements ConfigTransferHooks
 	public function requireTransferAdmin(string $uid): void
 	{
 		if ($uid === '' || !$this->access->isAppAdmin($uid)) {
-			throw new UnauthorizedException('requires BookingCheck admin role');
+			throw new UnauthorizedException('requires BookingCheck admin role'); // l10n-ok — log detail only; collapses to the fixed localized 'Unauthorized.' envelope/redirect
 		}
 	}
 

@@ -22,15 +22,16 @@
 				? '<span class="bck-sr-only">' + esc(BCK.t('Actions')) + '</span>'
 				: esc(c)) + '</th>';
 		}).join('');
-		var body = rows.map(function (cells) {
+		var html = '<div class="bck-table-wrap"><table class="bck-table bck-table--cards bck-table--hover"><thead><tr>'
+			+ head + '</tr></thead><tbody>';
+		html += rows.map(function (cells) {
 			return '<tr>' + cells.map(function (cell, i) {
 				return (cols[i] || '') === ''
 					? '<td class="bck-table-actions-col">' + cell + '</td>'
 					: '<td data-cell="' + escAttr(cols[i]) + '">' + cell + '</td>';
 			}).join('') + '</tr>';
 		}).join('');
-		return '<div class="bck-table-wrap"><table class="bck-table bck-table--cards bck-table--hover"><thead><tr>'
-			+ head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+		return html + '</tbody></table></div>';
 	}
 
 	/* ---- offering edit: progressive disclosure ----

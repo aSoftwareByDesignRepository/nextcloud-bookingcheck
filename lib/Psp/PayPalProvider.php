@@ -68,7 +68,7 @@ class PayPalProvider extends AbstractProvider
 			}
 		}
 		if (!is_string($id) || !is_string($approve)) {
-			throw new PspException('PayPal: malformed order response');
+			throw new PspException('PayPal: malformed order response'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		return new CheckoutSession($approve, $id);
 	}
@@ -77,13 +77,13 @@ class PayPalProvider extends AbstractProvider
 	{
 		$payload = json_decode((string)file_get_contents('php://input'), true);
 		if (!is_array($payload)) {
-			throw new PspException('PayPal: malformed webhook payload');
+			throw new PspException('PayPal: malformed webhook payload'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		$eventType = (string)($payload['event_type'] ?? '');
 		$resource = $payload['resource'] ?? [];
 		$ref = (string)($resource['id'] ?? '');
 		if ($ref === '') {
-			throw new PspException('PayPal: missing resource id');
+			throw new PspException('PayPal: missing resource id'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		// refetch the resource — the event body is never trusted
 		$token = $this->oauthToken();
@@ -155,7 +155,7 @@ class PayPalProvider extends AbstractProvider
 		$id = $this->settings->get('paypal_client_id');
 		$secret = $this->settings->getSecret('paypal_client_secret');
 		if ($id === '' || $secret === '') {
-			throw new PspException('PayPal is not configured');
+			throw new PspException('PayPal is not configured'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		try {
 			$client = $this->clientService->newClient();
@@ -174,7 +174,7 @@ class PayPalProvider extends AbstractProvider
 		} catch (PspException $e) {
 			throw $e;
 		} catch (\Throwable $e) {
-			throw new PspException('PayPal OAuth failed: ' . $e->getMessage(), 0, $e);
+			throw new PspException('PayPal OAuth failed: ' . $e->getMessage(), 0, $e); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 	}
 }

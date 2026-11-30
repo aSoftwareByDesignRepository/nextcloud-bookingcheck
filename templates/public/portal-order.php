@@ -63,7 +63,7 @@ $url = \OCP\Server::get(\OCP\IURLGenerator::class);
 								<a class="bck-btn bck-btn--small bck-btn--secondary"
 									href="<?php p($url->linkToRoute('bookingcheck.portal.preview', ['id' => (int)$m['id']])); ?>"
 									target="_blank" rel="noopener">
-									<?php p($l->t('Preview')); ?></a>
+									<?php p($l->t('Preview')); ?><span class="bck-sr-only"><?php p($l->t('(opens in a new tab)')); ?></span></a>
 								<a class="bck-btn bck-btn--small bck-btn--primary"
 									href="<?php p($url->linkToRoute('bookingcheck.portal.download', ['id' => (int)$m['id']])); ?>">
 									<?php p($l->t('Download')); ?></a>

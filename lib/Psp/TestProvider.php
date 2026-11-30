@@ -63,14 +63,14 @@ class TestProvider implements PaymentProviderInterface
 	{
 		$secret = $this->settings->get('psp_test_secret');
 		if ($secret === '') {
-			throw new PspException('Sandbox secret not configured');
+			throw new PspException('Sandbox secret not configured'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		if ($sig === '' || !hash_equals(hash_hmac('sha256', $raw, $secret), $sig)) {
-			throw new PspException('Bad sandbox signature');
+			throw new PspException('Bad sandbox signature'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		$body = json_decode($raw, true);
 		if (!is_array($body) || !isset($body['id'], $body['psp_ref'], $body['status'])) {
-			throw new PspException('Malformed sandbox event');
+			throw new PspException('Malformed sandbox event'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		$kind = match ($body['status']) {
 			'paid' => VerifiedEvent::KIND_PAID,

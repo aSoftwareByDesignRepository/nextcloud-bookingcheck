@@ -39,12 +39,12 @@ class CompanionAuthMiddleware extends Middleware
 		}
 		$header = $this->request->getHeader('Authorization');
 		if (!preg_match('/^Bearer\s+(\S+)$/i', $header, $m)) {
-			throw new \OCA\BookingCheck\Exception\UnauthorizedException('bearer token required');
+			throw new \OCA\BookingCheck\Exception\UnauthorizedException('bearer token required'); // l10n-ok — log detail only; collapses to the fixed localized 'Unauthorized.' envelope/redirect
 		}
 		$hash = $this->tokenService->hash($m[1]);
 		$row = $this->tokens->findByTokenHash($hash);
 		if ($row === null || $row->getRevokedAt() !== null) {
-			throw new \OCA\BookingCheck\Exception\UnauthorizedException('invalid device token');
+			throw new \OCA\BookingCheck\Exception\UnauthorizedException('invalid device token'); // l10n-ok — log detail only; collapses to the fixed localized 'Unauthorized.' envelope/redirect
 		}
 		$this->tokens->touch((int)$row->getId());
 		// stash the authenticated device for controllers — typed property on

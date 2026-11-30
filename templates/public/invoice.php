@@ -55,7 +55,7 @@ $klein = !empty($seller['kleinunternehmer']);
 			</section>
 		</div>
 
-		<table class="bck-table bck-invoice__lines">
+		<table class="bck-table bck-table--cards bck-invoice__lines">
 			<thead><tr>
 				<th scope="col"><?php p($l->t('Item')); ?></th>
 				<th scope="col" class="bck-num"><?php p($l->t('Qty')); ?></th>
@@ -65,11 +65,11 @@ $klein = !empty($seller['kleinunternehmer']);
 			<tbody>
 			<?php foreach ($lines as $ln): ?>
 				<tr>
-					<td><?php p((string)$_['offeringTitle']); ?>
+					<td data-cell="<?php p($l->t('Item')); ?>"><?php p((string)$_['offeringTitle']); ?>
 						<?php if (!empty($ln['catName'])): ?>— <?php p((string)$ln['catName']); ?><?php endif; ?></td>
-					<td class="bck-num"><?php p((string)(int)$ln['seats']); ?></td>
-					<td class="bck-num"><?php p($fmt((int)$ln['unitCents'])); ?></td>
-					<td class="bck-num"><?php p($fmt((int)$ln['lineCents'])); ?></td>
+					<td class="bck-num" data-cell="<?php p($l->t('Qty')); ?>"><?php p((string)(int)$ln['seats']); ?></td>
+					<td class="bck-num" data-cell="<?php p($l->t('Unit')); ?>"><?php p($fmt((int)$ln['unitCents'])); ?></td>
+					<td class="bck-num" data-cell="<?php p($l->t('Total')); ?>"><?php p($fmt((int)$ln['lineCents'])); ?></td>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>

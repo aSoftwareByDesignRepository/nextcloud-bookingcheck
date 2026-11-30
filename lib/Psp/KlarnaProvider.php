@@ -59,7 +59,7 @@ class KlarnaProvider extends AbstractProvider
 		]);
 		$sessionId = $session['session_id'] ?? null;
 		if (!is_string($sessionId)) {
-			throw new PspException('Klarna: malformed session response');
+			throw new PspException('Klarna: malformed session response'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		// 2) hosted payment page bound to that session
 		$hpp = $this->post($this->api() . '/hpp/v1/sessions', $this->auth(), [
@@ -74,7 +74,7 @@ class KlarnaProvider extends AbstractProvider
 		]);
 		$url = $hpp['redirect_url'] ?? null;
 		if (!is_string($url)) {
-			throw new PspException('Klarna: malformed hpp response');
+			throw new PspException('Klarna: malformed hpp response'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		return new CheckoutSession($url, $sessionId);
 	}
@@ -85,7 +85,7 @@ class KlarnaProvider extends AbstractProvider
 		$payload = json_decode((string)file_get_contents('php://input'), true);
 		$id = is_array($payload) ? ($payload['order_id'] ?? $request->getParam('klarna_order_id')) : $request->getParam('klarna_order_id');
 		if (!is_string($id) || $id === '') {
-			throw new PspException('Klarna: malformed webhook payload');
+			throw new PspException('Klarna: malformed webhook payload'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		$o = $this->get($this->api() . '/ordermanagement/v1/orders/' . $id, $this->auth());
 		$status = strtoupper((string)($o['status'] ?? ''));
@@ -140,7 +140,7 @@ class KlarnaProvider extends AbstractProvider
 		$uid = $this->settings->get('klarna_api_uid');
 		$pw = $this->settings->getSecret('klarna_api_password');
 		if ($uid === '' || $pw === '') {
-			throw new PspException('Klarna is not configured');
+			throw new PspException('Klarna is not configured'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		return ['Authorization' => 'Basic ' . base64_encode($uid . ':' . $pw)];
 	}

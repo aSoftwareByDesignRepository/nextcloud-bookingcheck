@@ -43,7 +43,7 @@ class SumUpProvider extends AbstractProvider
 		$key = $this->apiKey();
 		$merchant = $this->settings->get('sumup_merchant_code');
 		if ($key === '' || $merchant === '') {
-			throw new PspException('SumUp is not configured');
+			throw new PspException('SumUp is not configured'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		$res = $this->post(self::API . '/checkouts', ['Authorization' => 'Bearer ' . $key], [
 			'checkout_reference' => $order->getRef(),
@@ -55,7 +55,7 @@ class SumUpProvider extends AbstractProvider
 		]);
 		$id = $res['id'] ?? null;
 		if (!is_string($id)) {
-			throw new PspException('SumUp: malformed checkout response');
+			throw new PspException('SumUp: malformed checkout response'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		// SumUp hosted page is the public card widget URL per checkout id
 		return new CheckoutSession('https://api.sumup.com/v0.1/checkouts/' . $id, $id);
@@ -66,7 +66,7 @@ class SumUpProvider extends AbstractProvider
 		$payload = json_decode((string)file_get_contents('php://input'), true);
 		$id = is_array($payload) ? ($payload['id'] ?? $payload['checkout_id'] ?? null) : null;
 		if (!is_string($id) || $id === '') {
-			throw new PspException('SumUp: malformed webhook payload');
+			throw new PspException('SumUp: malformed webhook payload'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		$co = $this->get(self::API . '/checkouts/' . $id,
 			['Authorization' => 'Bearer ' . $this->apiKey()]);

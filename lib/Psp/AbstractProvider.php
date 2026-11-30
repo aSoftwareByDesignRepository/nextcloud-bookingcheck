@@ -40,7 +40,7 @@ abstract class AbstractProvider implements PaymentProviderInterface
 			]);
 			return self::bodyJson($res);
 		} catch (\Throwable $e) {
-			throw new PspException('PSP request failed: ' . $e->getMessage(), 0, $e);
+			throw new PspException('PSP request failed: ' . $e->getMessage(), 0, $e); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 	}
 
@@ -57,7 +57,7 @@ abstract class AbstractProvider implements PaymentProviderInterface
 			]);
 			return self::bodyJson($res);
 		} catch (\Throwable $e) {
-			throw new PspException('PSP request failed: ' . $e->getMessage(), 0, $e);
+			throw new PspException('PSP request failed: ' . $e->getMessage(), 0, $e); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 	}
 

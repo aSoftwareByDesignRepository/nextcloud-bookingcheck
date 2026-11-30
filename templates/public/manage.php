@@ -34,7 +34,7 @@ $token = (string)($_['token'] ?? '');
 							<?php if (!empty($t['wallet_google'])): ?>
 								<a class="bck-btn bck-btn--small bck-btn--secondary"
 									href="<?php p((string)$t['wallet_google']); ?>" target="_blank" rel="noopener">
-									<?php p($l->t('Add to Google Wallet')); ?></a>
+									<?php p($l->t('Add to Google Wallet')); ?><span class="bck-sr-only"><?php p($l->t('(opens in a new tab)')); ?></span></a>
 							<?php endif; ?>
 							<?php if (!empty($t['wallet_apple'])): ?>
 								<a class="bck-btn bck-btn--small bck-btn--secondary"

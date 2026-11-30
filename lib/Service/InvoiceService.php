@@ -126,7 +126,7 @@ class InvoiceService
 			->forUpdate();
 		$row = $qb->executeQuery()->fetch();
 		if ($row === false) {
-			throw new DbException('bc_invoice_seq row vanished after ensure-insert');
+			throw new DbException('bc_invoice_seq row vanished after ensure-insert'); // l10n-ok — internal DB invariant; surfaces only as a logged 500 'Internal error.'
 		}
 		$number = (int)$row['next'];
 

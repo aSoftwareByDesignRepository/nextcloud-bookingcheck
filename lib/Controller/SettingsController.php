@@ -94,7 +94,7 @@ class SettingsController extends Controller
 			throw new \OCA\BookingCheck\Exception\UnauthorizedException();
 		}
 		if (!$this->accessControl->isAppAdmin($uid)) {
-			throw new \OCA\BookingCheck\Exception\UnauthorizedException('requires BookingCheck admin role');
+			throw new \OCA\BookingCheck\Exception\UnauthorizedException('requires BookingCheck admin role'); // l10n-ok — log detail only; collapses to the fixed localized 'Unauthorized.' envelope/redirect
 		}
 		return $uid;
 	}

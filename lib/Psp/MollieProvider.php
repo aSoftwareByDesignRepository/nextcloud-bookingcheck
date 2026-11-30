@@ -42,7 +42,7 @@ class MollieProvider extends AbstractProvider
 	{
 		$key = $this->apiKey((int)$order->getIsTest() === 1);
 		if ($key === '') {
-			throw new PspException('Mollie is not configured');
+			throw new PspException('Mollie is not configured'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		$res = $this->post(self::API . '/payments', ['Authorization' => 'Bearer ' . $key], [
 			'amount' => [
@@ -57,7 +57,7 @@ class MollieProvider extends AbstractProvider
 		$checkout = $res['_links']['checkout']['href'] ?? null;
 		$pspRef = $res['id'] ?? null;
 		if (!is_string($checkout) || !is_string($pspRef)) {
-			throw new PspException('Mollie: malformed create-payment response');
+			throw new PspException('Mollie: malformed create-payment response'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		return new CheckoutSession($checkout, $pspRef);
 	}
@@ -66,7 +66,7 @@ class MollieProvider extends AbstractProvider
 	{
 		$id = $request->getParam('id');
 		if (!is_string($id) || !preg_match('/^tr_[A-Za-z0-9]+$/', $id)) {
-			throw new PspException('Mollie: malformed webhook payload');
+			throw new PspException('Mollie: malformed webhook payload'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		// Server-side refetch IS the verification (API key auth).
 		$payment = $this->get(self::API . '/payments/' . $id,

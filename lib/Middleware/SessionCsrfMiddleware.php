@@ -66,7 +66,7 @@ class SessionCsrfMiddleware extends Middleware
 			$token = (string)$this->request->getParam('requesttoken', '');
 		}
 		if (!$this->isValid($token)) {
-			throw new \OCA\BookingCheck\Exception\UnauthorizedException('CSRF token missing or invalid');
+			throw new \OCA\BookingCheck\Exception\UnauthorizedException('CSRF token missing or invalid'); // l10n-ok — log detail only; collapses to the fixed localized 'Unauthorized.' envelope/redirect
 		}
 	}
 

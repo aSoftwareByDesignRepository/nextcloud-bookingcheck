@@ -46,7 +46,7 @@ class PspManager
 			'paypal' => $this->paypal,
 			'klarna' => $this->klarna,
 
-			default => throw new PspException('No payment provider configured'),
+			default => throw new PspException('No payment provider configured'), // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		};
 	}
 }

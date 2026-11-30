@@ -112,7 +112,7 @@ final class RefundService
 					// release our claim — the PSP never moved money, so
 					// a retry must be able to claim again
 					$this->payments->releaseRefundClaim((int)$payment->getId(), $claim);
-					throw new PspException('Refund failed at the payment provider: ' . $result->error);
+					throw new PspException('Refund failed at the payment provider: ' . $result->error); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 				}
 				$refundRef = $result->refundRef !== '' ? $result->refundRef : 'ref-' . $payment->getPspRef();
 				$payment->setRefundRef($refundRef);

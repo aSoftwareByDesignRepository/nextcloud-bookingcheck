@@ -43,7 +43,7 @@ class StripeProvider extends AbstractProvider
 	{
 		$key = $this->settings->getSecret('stripe_secret_key');
 		if ($key === '') {
-			throw new PspException('Stripe is not configured');
+			throw new PspException('Stripe is not configured'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		$body = http_build_query([
 			'mode' => 'payment',
@@ -69,12 +69,12 @@ class StripeProvider extends AbstractProvider
 			]);
 			$data = self::bodyJson($res);
 		} catch (\Throwable $e) {
-			throw new PspException('Stripe session failed: ' . $e->getMessage(), 0, $e);
+			throw new PspException('Stripe session failed: ' . $e->getMessage(), 0, $e); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		$checkout = $data['url'] ?? null;
 		$pspRef = $data['id'] ?? null;
 		if (!is_string($checkout) || !is_string($pspRef)) {
-			throw new PspException('Stripe: malformed session response');
+			throw new PspException('Stripe: malformed session response'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		return new CheckoutSession($checkout, $pspRef);
 	}
@@ -85,13 +85,13 @@ class StripeProvider extends AbstractProvider
 		$sigHeader = $request->getHeader('Stripe-Signature');
 		$secret = $this->settings->getSecret('stripe_webhook_secret');
 		if ($payload === false || $payload === '' || $sigHeader === '' || $secret === '') {
-			throw new PspException('Stripe: cannot verify webhook');
+			throw new PspException('Stripe: cannot verify webhook'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		$this->verifySignature($payload, $sigHeader, $secret);
 
 		$event = json_decode($payload, true);
 		if (!is_array($event) || !isset($event['id'], $event['type'], $event['data']['object'])) {
-			throw new PspException('Stripe: malformed event');
+			throw new PspException('Stripe: malformed event'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		$type = (string)$event['type'];
 		$obj = $event['data']['object'];
@@ -167,10 +167,10 @@ class StripeProvider extends AbstractProvider
 			}
 		}
 		if ($ts === null || $signatures === []) {
-			throw new PspException('Stripe: signature header malformed');
+			throw new PspException('Stripe: signature header malformed'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		if (abs(time() - $ts) > self::TOLERANCE_SEC) {
-			throw new PspException('Stripe: webhook timestamp out of tolerance');
+			throw new PspException('Stripe: webhook timestamp out of tolerance'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 		}
 		$expected = hash_hmac('sha256', $ts . '.' . $payload, $secret);
 		foreach ($signatures as $sig) {
@@ -178,6 +178,6 @@ class StripeProvider extends AbstractProvider
 				return;
 			}
 		}
-		throw new PspException('Stripe: signature mismatch');
+		throw new PspException('Stripe: signature mismatch'); // l10n-ok — log detail only; PspException collapses to the fixed localized PAYMENT_UNAVAILABLE envelope
 	}
 }

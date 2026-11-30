@@ -82,6 +82,6 @@ class AppAccessMiddleware extends Middleware
 			return;
 		}
 		throw new \OCA\BookingCheck\Exception\AppDoorDeniedException(
-			'requires BookingCheck access');
+			'requires BookingCheck access'); // l10n-ok — log detail only; AppDoorDeniedException collapses to the uniform localized NOT_FOUND
 	}
 }
