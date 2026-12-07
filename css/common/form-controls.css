@@ -36,7 +36,7 @@
 #content.app-bookingcheck #app-content .form-input:not(.bck-sr-only),
 #content.app-bookingcheck #app-content .form-select:not(.bck-sr-only),
 #content.app-bookingcheck #app-content .form-textarea:not(.bck-sr-only),
-#content.app-bookingcheck #app-content .bck-input:not(.bck-sr-only),
+#content.app-bookingcheck #app-content .bck-input:not([type="file"]):not(.bck-sr-only),
 #content.app-bookingcheck #app-content .bck-select:not(.bck-sr-only),
 #content.app-bookingcheck #app-content .bck-textarea:not(.bck-sr-only) {
 	display: block;
@@ -236,6 +236,63 @@
 	background-image: none;
 	appearance: auto;
 	-webkit-appearance: auto;
+}
+
+/* Native file picker chrome is user-facing chrome too: size and align it
+   with the family control recipe instead of leaving browser-native chrome
+   floating at a smaller height (native_file_input_unstyled). The first
+   #app-content arm keeps specificity level with the reset above; the bare
+   #content.app-* arm is required for guest surfaces such as .bck-pub,
+   which have no #app-content wrapper. */
+:is(#content.app-bookingcheck #app-content, #content.app-bookingcheck, .bck-dialog, .bck-modal) input[type="file"] {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	max-width: 100%;
+	height: auto;
+	min-height: var(--bck-touch, 44px);
+	padding: 0;
+	padding-inline-end: var(--bck-space-2, 0.5rem);
+	border: 0;
+	background-color: transparent;
+	color: var(--bck-form-fg);
+	font-family: inherit;
+	font-size: var(--bck-fs-sm, 0.875rem);
+	line-height: normal;
+}
+
+:is(#content.app-bookingcheck #app-content, #content.app-bookingcheck, .bck-dialog, .bck-modal) input[type="file"].bck-input,
+:is(#content.app-bookingcheck #app-content, #content.app-bookingcheck, .bck-dialog, .bck-modal) input[type="file"].bck-file-input {
+	width: 100%;
+}
+
+:is(#content.app-bookingcheck #app-content, #content.app-bookingcheck, .bck-dialog, .bck-modal) input[type="file"]::file-selector-button {
+	box-sizing: border-box;
+	min-height: var(--bck-touch, 44px);
+	padding: 0 var(--bck-space-3, 0.75rem);
+	margin-inline-end: var(--bck-space-2, 0.5rem);
+	border: 1px solid var(--bck-form-border, var(--color-border-maxcontrast, var(--color-border)));
+	border-radius: var(--bck-radius-sm, 6px);
+	background-color: var(--color-main-background);
+	color: var(--bck-form-fg);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+
+:is(#content.app-bookingcheck #app-content, #content.app-bookingcheck, .bck-dialog, .bck-modal) input[type="file"]::file-selector-button:hover {
+	background-color: var(--color-background-hover);
+	border-color: var(--color-primary-element);
+}
+
+:is(#content.app-bookingcheck #app-content, #content.app-bookingcheck, .bck-dialog, .bck-modal) input[type="file"]::file-selector-button:active {
+	background-color: var(--color-background-dark, var(--color-background-hover));
+}
+
+:is(#content.app-bookingcheck #app-content, #content.app-bookingcheck, .bck-dialog, .bck-modal) input[type="file"]:focus-visible {
+	outline: var(--bck-focus, 3px solid var(--color-primary-element));
+	outline-offset: var(--bck-focus-offset, 2px);
 }
 
 /* Filter / form labels — field-grid gap owns spacing (no extra margin-bottom) */
