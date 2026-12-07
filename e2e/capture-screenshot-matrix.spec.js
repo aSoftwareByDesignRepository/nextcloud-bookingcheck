@@ -58,16 +58,23 @@ const RUN = Date.now().toString(36)
 const mail = (/** @type {string} */ local) => `bck-mx-${local}-${RUN}@example.test`
 const BUYER_EMAIL = mail('buyer')
 const WAITLIST_EMAIL = mail('wait')
+const WAITLIST2_EMAIL = mail('wait2')
+const REVIEW_TEXT = `Brilliant evening ${RUN} — entry was quick and friendly.`
+const PSP_TEST_SECRET = `bckmx${RUN}${Math.random().toString(36).slice(2, 18)}`
 
-/** @type {{offeringId:number,slug:string,eventId:number,orderId:number,manageToken:string,publicRef:string,ticketId:number,lineId:number,claimToken:string,pspRef:string,portalMagic:string,claimOfferingId:number,claimOrderId:number,paidOfferingId:number}} */
+/** @type {{offeringId:number,slug:string,eventId:number,orderId:number,manageToken:string,publicRef:string,ticketId:number,lineId:number,claimToken:string,pspRef:string,portalMagic:string,claimOfferingId:number,claimOrderId:number,paidOfferingId:number,voucherId:number,promoId:number,resourceId:number,portalCookieToken:string,portalOrigin:string}} */
 const seed = {
 	offeringId: 0, slug: '', eventId: 0, orderId: 0, manageToken: '', publicRef: '',
 	ticketId: 0, lineId: 0, claimToken: '', pspRef: '', portalMagic: '',
 	claimOfferingId: 0, claimOrderId: 0, paidOfferingId: 0,
+	voucherId: 0, promoId: 0, resourceId: 0, portalCookieToken: '', portalOrigin: '',
 }
 /** psp_provider captured before the run mutates it — restored in afterAll. */
 let origPspProvider = ''
 let pspTouched = false
+/** psp_test_secret captured before the run mutates it — restored in afterAll. */
+let origPspSecret = ''
+let pspSecretTouched = false
 /** license_key captured before the run mutates it — restored in afterAll. */
 let origLicense = ''
 let licenseTouched = false
@@ -113,6 +120,15 @@ async function pubApi(
 /** Order create is idempotent on `idem_token` — [A-Za-z0-9_-]{8,36}. */
 function idem() {
 	return `mx${Date.now().toString(36)}${Math.random().toString(36).slice(2, 14)}`.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 36)
+}
+
+/** occ config read where absence and empty are both the unconfigured state. */
+function occConfigGet(/** @type {string} */ key) {
+	try {
+		return occ(['config:app:get', 'bookingcheck', key]).trim()
+	} catch {
+		return ''
+	}
 }
 
 /**
@@ -228,6 +244,11 @@ test.describe('SCREENSHOT_MATRIX capture', () => {
 			origPspProvider = await appConfigGet(page, 'psp_provider')
 			pspTouched = true
 			await appConfig(page, 'psp_provider', 'test')
+			// The sandbox settle endpoint verifies a signed event through the real
+			// webhook pipeline; without a test secret it refuses by design.
+			origPspSecret = occConfigGet('psp_test_secret')
+			pspSecretTouched = true
+			occ(['config:app:set', 'bookingcheck', 'psp_test_secret', `--value=${PSP_TEST_SECRET}`])
 
 			// Pro license is required for reviews/portal/uploads cells — do not
 			// trust prior suite state to have left one installed (a wiped key
@@ -292,10 +313,13 @@ test.describe('SCREENSHOT_MATRIX capture', () => {
 			// ── Seller-side rows ──
 			const v = await api(page, 'POST', '/api/vouchers', { credit_cents: 2500, max_uses: 3, currency: 'EUR' })
 			expect(v.success, `voucher: ${JSON.stringify(v)}`).toBe(true)
+			seed.voucherId = v.data.id
 			const pr = await api(page, 'POST', '/api/promos', { code: `MX${Date.now() % 100000}`, kind: 'percent', percent_bps: 1000 })
 			expect(pr.success, `promo: ${JSON.stringify(pr)}`).toBe(true)
+			seed.promoId = pr.data.id
 			const rs = await api(page, 'POST', '/api/resources', { offering_id: seed.offeringId, name: `MX Room ${Date.now()}`, capacity: 2 })
 			expect(rs.success, `resource: ${JSON.stringify(rs)}`).toBe(true)
+			seed.resourceId = rs.data.id
 
 			// ── Guest order on the free event ──
 			const order = await pubApi(page, '/pub/api/orders', {
@@ -326,13 +350,13 @@ test.describe('SCREENSHOT_MATRIX capture', () => {
 			// ── Review (paid order + review_display on the offering) ──
 			const rv = await pubApi(page, '/pub/api/reviews', {
 				manage_token: seed.manageToken, line_id: seed.lineId, rating: 5,
-				text: 'Brilliant evening — entry was quick and friendly.',
+				text: REVIEW_TEXT,
 			})
 			expect(rv.success, `review: ${JSON.stringify(rv)}`).toBe(true)
 
 			// ── Waitlist row on the primary event (visible in /waitlist) ──
 			await pubApi(page, '/pub/api/waitlist', {
-				target_type: 'event', target_id: seed.eventId, email: mail('wait2'), locale: 'en',
+				target_type: 'event', target_id: seed.eventId, email: WAITLIST2_EMAIL, locale: 'en',
 			})
 
 			// ── Claim chain: fill cap-1 event, queue a guest, release ──
@@ -387,6 +411,85 @@ test.describe('SCREENSHOT_MATRIX capture', () => {
 		try {
 			await login(page, ADMIN)
 			await gotoApp(page, `${APP}/overview`)
+
+			// Exact run-created business residue is neutralized through product
+			// semantics before inventory is archived. Especially: decline waitlist
+			// rows before cancelling orders, otherwise the release path legitimately
+			// offers the freed seat onward and creates a fresh hold.
+			const cleanupErrors = []
+			const attempt = async (name, fn) => {
+				try { await fn() } catch (e) { cleanupErrors.push(`${name}: ${e.message}`) }
+			}
+			const waitlistRows = async () => {
+				const html = await (await page.request.get(`${APP}/waitlist`)).text()
+				return html.match(/<tr>[\s\S]*?<\/tr>/g) || []
+			}
+			for (const email of [WAITLIST2_EMAIL, WAITLIST_EMAIL]) {
+				await attempt(`waitlist ${email}`, async () => {
+					for (const row of await waitlistRows()) {
+						if (!row.includes(email)) { continue }
+						const m = row.match(/data-bck-waitlist-remove="(\d+)"/)
+						if (m) {
+							const r = await api(page, 'DELETE', `/api/waitlist/${m[1]}`)
+							if (!r.success) { throw new Error(JSON.stringify(r)) }
+						}
+					}
+				})
+			}
+			for (const [name, id] of [['order', seed.orderId], ['claim order', seed.claimOrderId]]) {
+				if (id) {
+					await attempt(`cancel ${name} ${id}`, async () => {
+						const r = await api(page, 'POST', `/api/orders/${id}/cancel`, {})
+						if (!r.success) { throw new Error(JSON.stringify(r)) }
+					})
+				}
+			}
+			for (const [name, id, path] of [
+				['voucher', seed.voucherId, '/api/vouchers/'],
+				['promo', seed.promoId, '/api/promos/'],
+				['resource', seed.resourceId, '/api/resources/'],
+			]) {
+				if (id) {
+					await attempt(`${name} ${id}`, async () => {
+						const r = await api(page, 'DELETE', `${path}${id}`)
+						if (!r.success) { throw new Error(JSON.stringify(r)) }
+					})
+				}
+			}
+			await attempt('hide review', async () => {
+				const html = await (await page.request.get(`${APP}/reviews`)).text()
+				const article = (html.match(/<article[\s\S]*?<\/article>/g) || [])
+					.find((a) => a.includes(REVIEW_TEXT))
+				const m = article?.match(/data-bck-moderate="(\d+)"[^>]*data-bck-to="hidden"/)
+				if (m) {
+					const r = await api(page, 'POST', `/api/reviews/${m[1]}/moderate`, { to: 'hidden' })
+					if (!r.success) { throw new Error(JSON.stringify(r)) }
+				}
+			})
+			if (seed.pspRef) {
+				await attempt('settle sandbox payment failed', async () => {
+					const res = await page.request.post(`${APP}/pub/sandbox/settle/${seed.pspRef}`, {
+						form: { outcome: 'failed' }, headers: { Accept: 'application/json' },
+					})
+					const body = await res.json().catch(() => null)
+					if (!res.ok() || body?.ok !== true) { throw new Error(`HTTP ${res.status()} ${JSON.stringify(body)}`) }
+				})
+			}
+			if (seed.portalCookieToken && seed.portalOrigin) {
+				await attempt('portal logout', async () => {
+					const portalCtx = await browser.newContext({ storageState: {
+						cookies: [{ name: 'bck_portal', value: seed.portalCookieToken, url: seed.portalOrigin }],
+						origins: [],
+					} })
+					try {
+						const res = await portalCtx.request.post(`${seed.portalOrigin}${APP}/pub/portal/logout`)
+						if (!res.ok()) { throw new Error(`HTTP ${res.status()}`) }
+					} finally {
+						await portalCtx.close()
+					}
+				})
+			}
+
 			for (const id of [seed.offeringId, seed.claimOfferingId, seed.paidOfferingId]) {
 				if (id) {
 					// Delete when nothing sold; archive when orders exist —
@@ -399,6 +502,9 @@ test.describe('SCREENSHOT_MATRIX capture', () => {
 				}
 			}
 			await resetUserTheme(page).catch(() => {})
+			if (cleanupErrors.length) {
+				throw new Error(`screenshot-matrix fixture cleanup failed: ${cleanupErrors.join('; ')}`)
+			}
 		} finally {
 			await ctx.close()
 			// Restore, not delete — the shared instance's suite expects the
@@ -410,6 +516,13 @@ test.describe('SCREENSHOT_MATRIX capture', () => {
 					occ(['config:app:delete', 'bookingcheck', 'psp_provider'])
 				} else {
 					occ(['config:app:set', 'bookingcheck', 'psp_provider', `--value=${origPspProvider}`])
+				}
+			}
+			if (pspSecretTouched) {
+				if (origPspSecret === '') {
+					occ(['config:app:delete', 'bookingcheck', 'psp_test_secret'])
+				} else {
+					occ(['config:app:set', 'bookingcheck', 'psp_test_secret', `--value=${origPspSecret}`])
 				}
 			}
 			if (licenseTouched) {
@@ -444,6 +557,9 @@ test.describe('SCREENSHOT_MATRIX capture', () => {
 					// The magic link sets the portal session cookie — visit it,
 					// then portal pages render the customer view.
 					await portalPage.goto(seed.portalMagic, { waitUntil: 'domcontentloaded' })
+					seed.portalOrigin = new URL(seed.portalMagic).origin
+					seed.portalCookieToken = (await portalPage.context().cookies())
+						.find((c) => c.name === 'bck_portal')?.value || ''
 				}
 				return portalPage
 			}
@@ -481,6 +597,8 @@ test.describe('SCREENSHOT_MATRIX capture', () => {
 		test.setTimeout(300_000)
 		await login(page, ADMIN)
 		await page.setViewportSize({ width: 1280, height: 800 })
+		await gotoApp(page, `${APP}/overview`, { contentSel: '#bck-main-content' })
+		await setUserTheme(page, 'light')
 
 		// ── Field errors on the offering create form (required title) ──
 		// The JSON submit round-trips through the API — wait for the
