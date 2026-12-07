@@ -1190,3 +1190,31 @@
 		min-height: 44px;
 	}
 }
+
+@media (max-width: 768.98px) {
+	#app-content.bck-app .bck-table--cards td {
+		flex-wrap: wrap;
+		min-width: 0;
+		overflow-wrap: break-word;
+	}
+	#app-content.bck-app .bck-table--cards td[data-cell]::before {
+		flex: 0 1 8rem;
+		min-width: 5rem;
+	}
+	#app-content.bck-app .bck-table--cards td > * {
+		min-width: 0;
+		max-width: 100%;
+	}
+	#app-content.bck-app .bck-table--cards td .bck-badge {
+		flex: 0 1 auto;
+		max-width: 100%;
+		box-sizing: border-box;
+		white-space: normal;
+		overflow-wrap: break-word;
+		overflow-wrap: anywhere;
+	}
+	#app-content.bck-app .bck-table--cards td time {
+		white-space: nowrap;
+		overflow-wrap: normal;
+	}
+}

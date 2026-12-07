@@ -515,8 +515,40 @@
 	#app-content.bck-app .bck-table-wrap .table:not(.bck-table--matrix),
 	#app-content.bck-app .bck-table-wrap .grid-table:not(.bck-table--matrix) {
 		width: 100%;
-		min-width: max-content;
+		min-width: 0;
 	}
+}
+
+#app-content.bck-app .table-container .table td:not(.actions-cell):not(.bck-table-actions-col),
+#app-content.bck-app .table-container .grid-table td:not(.actions-cell):not(.bck-table-actions-col),
+#app-content.bck-app .table-responsive .table td:not(.actions-cell):not(.bck-table-actions-col),
+#app-content.bck-app .table-responsive .grid-table td:not(.actions-cell):not(.bck-table-actions-col),
+#app-content.bck-app .bck-table-wrap .table td:not(.actions-cell):not(.bck-table-actions-col),
+#app-content.bck-app .bck-table-wrap .grid-table td:not(.actions-cell):not(.bck-table-actions-col) {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+#app-content.bck-app .table-container .table th:not(.bck-table-actions-col):not(.actions-col),
+#app-content.bck-app .table-container .grid-table th:not(.bck-table-actions-col),
+#app-content.bck-app .table-responsive .table th:not(.bck-table-actions-col):not(.actions-col),
+#app-content.bck-app .table-responsive .grid-table th:not(.bck-table-actions-col),
+#app-content.bck-app .bck-table-wrap .table th:not(.bck-table-actions-col):not(.actions-col),
+#app-content.bck-app .bck-table-wrap .grid-table th:not(.bck-table-actions-col) {
+	white-space: normal;
+}
+
+#app-content.bck-app .bck-table td:not(.actions-cell):not(.bck-table-actions-col),
+#app-content.bck-app .bookingcheck-table td:not(.actions-cell):not(.bck-table-actions-col),
+#app-content.bck-app .report-table td:not(.actions-cell):not(.bck-table-actions-col) {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+#app-content.bck-app .bck-table th:not(.bck-table-actions-col):not(.actions-col),
+#app-content.bck-app .bookingcheck-table th:not(.bck-table-actions-col):not(.actions-col),
+#app-content.bck-app .report-table th:not(.bck-table-actions-col):not(.actions-col) {
+	white-space: normal;
 }
 
 /* Legacy alias tables keep NC core's td { white-space: nowrap } — give
@@ -526,6 +558,16 @@
 #app-content.bck-app .bck-table td,
 .bck-pub .bck-table td {
 	white-space: normal;
+}
+
+#app-content.bck-app .table td .bck-badge,
+#app-content.bck-app .grid-table td .bck-badge,
+#app-content.bck-app .bck-table td .bck-badge,
+.bck-pub .bck-table td .bck-badge {
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: break-word;
+	overflow-wrap: anywhere;
 }
 
 #app-content.bck-app .table thead th,
@@ -712,15 +754,18 @@
 
 	#app-content.bck-app .table.bck-table--responsive tbody td {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
 		align-items: baseline;
-		gap: var(--bck-space-4, 1rem);
+		gap: var(--bck-space-2, 0.5rem) var(--bck-space-4, 1rem);
 		padding: var(--bck-space-2, 0.5rem) 0;
 		border-bottom: 1px solid var(--bck-border, var(--color-border));
 		text-align: right;
 		max-width: none;
+		min-width: 0;
 		overflow: visible;
 		white-space: normal;
+		overflow-wrap: break-word;
 		text-overflow: clip;
 	}
 
@@ -731,10 +776,25 @@
 
 	#app-content.bck-app .table.bck-table--responsive tbody td::before {
 		content: attr(data-label);
-		flex: 0 0 auto;
+		flex: 0 1 8rem;
+		min-width: 5rem;
 		text-align: left;
 		font-weight: 600;
 		color: var(--bck-muted, var(--color-text-maxcontrast));
+	}
+
+	#app-content.bck-app .table.bck-table--responsive tbody td > * {
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	#app-content.bck-app .table.bck-table--responsive tbody td .bck-badge {
+		flex: 0 1 auto;
+		max-width: 100%;
+		box-sizing: border-box;
+		white-space: normal;
+		overflow-wrap: break-word;
+		overflow-wrap: anywhere;
 	}
 
 	#app-content.bck-app .table.bck-table--responsive tbody td.description-cell,
