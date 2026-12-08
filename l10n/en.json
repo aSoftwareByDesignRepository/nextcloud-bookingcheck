@@ -1306,6 +1306,14 @@
 		"The file could not be scanned — try again later.": "The file could not be scanned — try again later.",
 		"Too many broadcasts — wait a minute and try again.": "Too many broadcasts — wait a minute and try again.",
 		"Daily broadcast limit reached for this offering.": "Daily broadcast limit reached for this offering.",
-		"Upload one file only.": "Upload one file only."
+		"Upload one file only.": "Upload one file only.",
+		"Find previous person": "Find previous person",
+		"Type a name or email": "Type a name or email",
+		"Fill in someone who booked before. You can still change the details below.": "Fill in someone who booked before. You can still change the details below.",
+		"Previous people": "Previous people",
+		"Details filled. Please check them before saving.": "Details filled. Please check them before saving.",
+		"No matching person found. You can type the details below.": "No matching person found. You can type the details below.",
+		"Could not load suggestions. You can type the details below.": "Could not load suggestions. You can type the details below.",
+		"Company name is too long (max 190 characters).": "Company name is too long (max 190 characters)."
 	}
 }

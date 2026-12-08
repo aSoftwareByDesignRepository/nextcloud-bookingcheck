@@ -69,6 +69,7 @@ return [
 		['name' => 'order#show',        'url' => '/orders/{id}',                   'verb' => 'GET',  'requirements' => ['id' => '\d+']],
 		['name' => 'order#createManual', 'url' => '/api/orders/manual',           'verb' => 'POST'],
 		['name' => 'order#manualQuote', 'url' => '/api/orders/manual-quote',      'verb' => 'GET'],
+		['name' => 'order#buyerLookup', 'url' => '/api/orders/buyers',           'verb' => 'GET'],
 		['name' => 'order#cancel',      'url' => '/api/orders/{id}/cancel',        'verb' => 'POST', 'requirements' => ['id' => '\d+']],
 		['name' => 'order#refundQuote', 'url' => '/api/orders/{id}/refund-quote',  'verb' => 'POST', 'requirements' => ['id' => '\d+']],
 		['name' => 'order#refund',      'url' => '/api/orders/{id}/refund',        'verb' => 'POST', 'requirements' => ['id' => '\d+']],

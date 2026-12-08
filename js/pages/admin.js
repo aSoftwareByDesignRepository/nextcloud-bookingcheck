@@ -1351,6 +1351,146 @@
 		if (emailIn) { emailIn.addEventListener('input', applySendVisibility); }
 		filterTargets(); applySendVisibility(); quote();
 
+		/* FM-01/FM-03: previous buyer picker (read-only, non-blocking). */
+		var buyerSearch = document.getElementById('bck-manual-buyer-search');
+		var buyerResults = document.getElementById('bck-manual-buyer-results');
+		var buyerStatus = document.getElementById('bck-manual-buyer-status');
+		var nameIn = document.getElementById('bck-manual-name');
+		var companyIn = document.getElementById('bck-manual-company');
+		var localeIn = document.getElementById('bck-manual-locale');
+		var buyerTimer = null;
+		var buyerActive = -1;
+		var buyerItems = [];
+		function setBuyerStatus(msg) { if (buyerStatus) { buyerStatus.textContent = msg || ''; } }
+		function closeBuyerResults() {
+			buyerItems = []; buyerActive = -1;
+			if (buyerResults) { buyerResults.innerHTML = ''; buyerResults.hidden = true; }
+			if (buyerSearch) { buyerSearch.setAttribute('aria-expanded', 'false'); buyerSearch.removeAttribute('aria-activedescendant'); }
+		}
+		function renderBuyerResults(items) {
+			if (!buyerResults) { return; }
+			buyerItems = items || [];
+			buyerActive = -1;
+			buyerResults.innerHTML = '';
+			if (buyerItems.length === 0) {
+				buyerResults.hidden = true;
+				if (buyerSearch) { buyerSearch.setAttribute('aria-expanded', 'false'); }
+				return;
+			}
+			buyerItems.forEach(function (b, idx) {
+				var btn = document.createElement('button');
+				btn.type = 'button';
+				btn.className = 'bck-buyer-result';
+				btn.id = 'bck-manual-buyer-opt-' + idx;
+				btn.setAttribute('role', 'option');
+				btn.setAttribute('aria-selected', 'false');
+				var name = document.createElement('span');
+				name.className = 'bck-buyer-result__name';
+				name.textContent = b.buyerName || b.buyerEmail || '';
+				var meta = document.createElement('span');
+				meta.className = 'bck-buyer-result__meta';
+				var parts = [];
+				if (b.buyerEmail) { parts.push(b.buyerEmail); }
+				if (b.buyerCompany) { parts.push(b.buyerCompany); }
+				meta.textContent = parts.join(' · ');
+				btn.appendChild(name);
+				btn.appendChild(meta);
+				if (b.source === 'customercheck') {
+					var src = document.createElement('span');
+					src.className = 'bck-buyer-result__source';
+					src.textContent = BCK.t('CustomerCheck');
+					meta.appendChild(src);
+				}
+				btn.addEventListener('mousedown', function (e) { e.preventDefault(); selectBuyer(idx); });
+				btn.addEventListener('click', function () { selectBuyer(idx); });
+				buyerResults.appendChild(btn);
+			});
+			buyerResults.hidden = false;
+			if (buyerSearch) { buyerSearch.setAttribute('aria-expanded', 'true'); }
+		}
+		function markBuyerActive(idx) {
+			if (!buyerResults) { return; }
+			var opts = buyerResults.querySelectorAll('[role="option"]');
+			Array.prototype.forEach.call(opts, function (el, i) {
+				var on = i === idx;
+				el.classList.toggle('is-active', on);
+				el.setAttribute('aria-selected', on ? 'true' : 'false');
+			});
+			buyerActive = idx;
+			if (buyerSearch) {
+				if (idx >= 0 && opts[idx]) { buyerSearch.setAttribute('aria-activedescendant', opts[idx].id); }
+				else { buyerSearch.removeAttribute('aria-activedescendant'); }
+			}
+		}
+		function selectBuyer(idx) {
+			var b = buyerItems[idx];
+			if (!b) { return; }
+			if (nameIn) { nameIn.value = b.buyerName || ''; }
+			if (emailIn) { emailIn.value = b.buyerEmail || ''; emailIn.dispatchEvent(new Event('input', { bubbles: true })); }
+			if (companyIn) { companyIn.value = b.buyerCompany || ''; }
+			if (localeIn && b.buyerLocale) { localeIn.value = b.buyerLocale; }
+			setBuyerStatus(BCK.t('Details filled. Please check them before saving.'));
+			closeBuyerResults();
+			if (buyerSearch) { buyerSearch.value = b.buyerName || b.buyerEmail || ''; }
+			// Move focus to next logical field (email if empty, else seats).
+			var next = (emailIn && !emailIn.value) ? emailIn : seatsIn;
+			if (next && typeof next.focus === 'function') { next.focus(); }
+		}
+		function lookupBuyers() {
+			if (!buyerSearch) { return; }
+			var q = (buyerSearch.value || '').trim();
+			if (q.length < 2) { closeBuyerResults(); setBuyerStatus(''); return; }
+			setBuyerStatus(BCK.t('Searching…'));
+			BCK.api('/orders/buyers?q=' + encodeURIComponent(q) + '&limit=10', { method: 'GET' }).then(function (d) {
+				var items = (d && d.buyers) ? d.buyers : [];
+				if ((buyerSearch.value || '').trim() !== q) { return; } // stale response
+				if (items.length === 0) {
+					closeBuyerResults();
+					setBuyerStatus(BCK.t('No matching person found. You can type the details below.'));
+					return;
+				}
+				setBuyerStatus('');
+				renderBuyerResults(items);
+			}).catch(function () {
+				closeBuyerResults();
+				setBuyerStatus(BCK.t('Could not load suggestions. You can type the details below.'));
+			});
+		}
+		if (buyerSearch) {
+			buyerSearch.addEventListener('input', function () {
+				window.clearTimeout(buyerTimer);
+				buyerTimer = window.setTimeout(lookupBuyers, 250);
+			});
+			buyerSearch.addEventListener('keydown', function (ev) {
+				if (!buyerResults || buyerResults.hidden) {
+					if (ev.key === 'ArrowDown') { lookupBuyers(); }
+					return;
+				}
+				var max = buyerItems.length - 1;
+				if (ev.key === 'ArrowDown') {
+					ev.preventDefault();
+					markBuyerActive(buyerActive < max ? buyerActive + 1 : 0);
+				} else if (ev.key === 'ArrowUp') {
+					ev.preventDefault();
+					markBuyerActive(buyerActive > 0 ? buyerActive - 1 : max);
+				} else if (ev.key === 'Enter') {
+					if (buyerActive >= 0) { ev.preventDefault(); selectBuyer(buyerActive); }
+				} else if (ev.key === 'Escape') {
+					ev.preventDefault();
+					closeBuyerResults();
+					setBuyerStatus('');
+				}
+			});
+			buyerSearch.addEventListener('blur', function () {
+				// Delay so click/mousedown on option can fire.
+				window.setTimeout(function () {
+					if (buyerResults && !buyerResults.contains(document.activeElement) && document.activeElement !== buyerSearch) {
+						closeBuyerResults();
+					}
+				}, 120);
+			});
+		}
+
 		manualForm.addEventListener('submit', function (ev) {
 			ev.preventDefault();
 			var t = splitTarget();
@@ -1377,6 +1517,7 @@
 					seats: parseInt(seatsIn && seatsIn.value, 10) || 0,
 					buyer_name: (document.getElementById('bck-manual-name') || {}).value || '',
 					buyer_email: emailIn ? emailIn.value : '',
+					buyer_company: (document.getElementById('bck-manual-company') || {}).value || '',
 					buyer_locale: (document.getElementById('bck-manual-locale') || {}).value || '',
 					payment_mode: (manualForm.querySelector('input[name="payment_mode"]:checked') || {}).value || 'paid_manual',
 					amount_confirmed_cents: parseInt(amountIn.value, 10),

@@ -50,6 +50,7 @@ class OrderController extends Controller
 		private readonly \OCP\IURLGenerator $urlGenerator,
 		private readonly \OCA\BookingCheck\Service\EmailService $emailService,
 		private readonly \OCA\BookingCheck\Service\AuditService $auditService,
+		private readonly \OCA\BookingCheck\Service\BuyerLookupService $buyerLookup,
 		private readonly ?\OCA\BookingCheck\Db\AbuseReportMapper $abuseReports = null,
 		private readonly ?\OCA\BookingCheck\Db\UploadMapper $uploadMapper = null,
 		private readonly ?\OCA\BookingCheck\Service\UploadService $uploadService = null,
@@ -178,7 +179,8 @@ class OrderController extends Controller
 					$in['offering_id'], $in['target_type'], $in['target_id'], $in['seats'],
 					$in['buyer_name'], $in['buyer_email'], $in['buyer_locale'],
 					$in['payment_mode'], $in['amount_confirmed_cents'],
-					$in['send_confirmation'], $in['note'], $in['idem_token'], $this->uid());
+					$in['send_confirmation'], $in['note'], $in['idem_token'], $this->uid(),
+					$in['buyer_company']);
 				return new \OCP\AppFramework\Http\RedirectResponse(
 					$this->urlGenerator->linkToRoute('bookingcheck.order.show',
 						['id' => (int)$r['order']->getId()]));
@@ -248,6 +250,7 @@ class OrderController extends Controller
 			'seats' => (int)$this->request->getParam('seats', 1),
 			'buyer_name' => (string)$this->request->getParam('buyer_name', ''),
 			'buyer_email' => (string)$this->request->getParam('buyer_email', ''),
+			'buyer_company' => trim((string)$this->request->getParam('buyer_company', '')),
 			'buyer_locale' => $locale,
 			'payment_mode' => (string)$this->request->getParam('payment_mode', 'paid_manual'),
 			'amount_confirmed_cents' => is_scalar($amountRaw) && preg_match('/^\d+$/', (string)$amountRaw)
@@ -279,7 +282,8 @@ class OrderController extends Controller
 			$in['offering_id'], $in['target_type'], $in['target_id'], $in['seats'],
 			$in['buyer_name'], $in['buyer_email'], $in['buyer_locale'],
 			$in['payment_mode'], $in['amount_confirmed_cents'],
-			$in['send_confirmation'], $in['note'], $in['idem_token'], $this->uid());
+			$in['send_confirmation'], $in['note'], $in['idem_token'], $this->uid(),
+			$in['buyer_company']);
 		$o = $r['order'];
 		return $this->ok([
 			'orderId' => (int)$o->getId(),
@@ -289,6 +293,25 @@ class OrderController extends Controller
 			'currency' => $o->getCurrency(),
 			'action' => $r['action'],
 		], 201);
+	}
+
+	/** FM-01/FM-03 — previous buyer suggestions for manual booking (read-only). */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function buyerLookup(): JSONResponse
+	{
+		$q = (string)$this->request->getParam('q', '');
+		$limit = (int)$this->request->getParam('limit', 10);
+		$uid = $this->userSession->getUser()?->getUID() ?? '';
+		$buyers = $this->buyerLookup->search($q, $limit, $uid);
+		$out = array_map(static fn (array $b): array => [
+			'buyerName' => (string)($b['buyerName'] ?? ''),
+			'buyerEmail' => (string)($b['buyerEmail'] ?? ''),
+			'buyerCompany' => (string)($b['buyerCompany'] ?? ''),
+			'buyerLocale' => (string)($b['buyerLocale'] ?? ''),
+			'source' => (string)($b['source'] ?? 'bookingcheck'),
+		], $buyers);
+		return $this->ok(['buyers' => array_values($out)]);
 	}
 
 	/** FM-01 — price preview for the manual form (read-only). */

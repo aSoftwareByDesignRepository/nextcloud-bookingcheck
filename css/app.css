@@ -1218,3 +1218,38 @@
 		overflow-wrap: normal;
 	}
 }
+
+/* FM-01/FM-03: manual booking buyer lookup */
+.bck-buyer-results {
+	margin-top: 6px;
+	border: 1px solid var(--color-border, #d8d8d8);
+	border-radius: var(--border-radius-large, 10px);
+	background: var(--color-main-background, #fff);
+	max-height: 280px;
+	overflow-y: auto;
+}
+.bck-buyer-results[hidden] { display: none !important; }
+.bck-buyer-result {
+	display: block;
+	width: 100%;
+	padding: 10px 12px;
+	min-height: 44px;
+	border: 0;
+	border-bottom: 1px solid var(--color-border, #e5e5e5);
+	background: transparent;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+	font: inherit;
+}
+.bck-buyer-result:last-child { border-bottom: 0; }
+.bck-buyer-result:hover,
+.bck-buyer-result:focus,
+.bck-buyer-result.is-active {
+	background: var(--color-background-hover, #f5f5f5);
+	outline: 2px solid var(--color-primary-element, #0b5fff);
+	outline-offset: -2px;
+}
+.bck-buyer-result__name { display: block; font-weight: 600; }
+.bck-buyer-result__meta { display: block; font-size: 0.92em; color: var(--color-text-maxcontrast, #6b6b6b); }
+.bck-buyer-result__source { margin-left: 8px; font-size: 0.85em; color: var(--color-text-maxcontrast, #6b6b6b); }

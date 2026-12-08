@@ -76,6 +76,7 @@ $urlGen = \OCP\Server::get(\OCP\IURLGenerator::class);
 					<input type="hidden" name="seats" value="<?php p($pf('seats', '1')); ?>">
 					<input type="hidden" name="buyer_name" value="<?php p($pf('buyer_name')); ?>">
 					<input type="hidden" name="buyer_email" value="<?php p($pf('buyer_email')); ?>">
+					<input type="hidden" name="buyer_company" value="<?php p($pf('buyer_company')); ?>">
 					<input type="hidden" name="buyer_locale" value="<?php p($pf('buyer_locale')); ?>">
 					<input type="hidden" name="payment_mode" value="<?php p($pf('payment_mode', 'paid_manual')); ?>">
 					<input type="hidden" name="send_confirmation" value="<?php p(!empty($prefill['send_confirmation']) ? '1' : '0'); ?>">
@@ -152,6 +153,17 @@ $urlGen = \OCP\Server::get(\OCP\IURLGenerator::class);
 
 					<fieldset class="bck-fieldset">
 						<legend class="bck-fieldset__legend"><?php p($l->t('Who')); ?></legend>
+						<div class="bck-field" id="bck-manual-buyer-lookup">
+							<label class="bck-label" for="bck-manual-buyer-search"><?php p($l->t('Find previous person')); ?></label>
+							<input class="bck-input" id="bck-manual-buyer-search" type="search" maxlength="190"
+								autocomplete="off" spellcheck="false"
+								placeholder="<?php p($l->t('Type a name or email')); ?>"
+								aria-describedby="bck-manual-buyer-search-hint" aria-expanded="false" aria-autocomplete="list"
+								aria-controls="bck-manual-buyer-results">
+							<p class="bck-field__hint" id="bck-manual-buyer-search-hint"><?php p($l->t('Fill in someone who booked before. You can still change the details below.')); ?></p>
+							<div id="bck-manual-buyer-results" class="bck-buyer-results" role="listbox" aria-label="<?php p($l->t('Previous people')); ?>" hidden></div>
+							<p class="bck-field__hint" id="bck-manual-buyer-status" role="status" aria-live="polite"></p>
+						</div>
 						<div class="bck-field-row">
 							<div class="bck-field">
 								<label class="bck-label" for="bck-manual-name"><?php p($l->t('Participant name')); ?></label>
@@ -167,6 +179,12 @@ $urlGen = \OCP\Server::get(\OCP\IURLGenerator::class);
 								<p class="bck-field__hint" id="bck-manual-email-hint"><?php p($l->t('Only needed if you want to send a confirmation email.')); ?></p>
 								<?php print_unescaped($errHtml('buyer_email')); ?>
 							</div>
+						</div>
+						<div class="bck-field">
+							<label class="bck-label" for="bck-manual-company"><?php p($l->t('Company (optional)')); ?></label>
+							<input class="bck-input" id="bck-manual-company" name="buyer_company" type="text" maxlength="190"
+								value="<?php p($pf('buyer_company')); ?>" autocomplete="organization"<?php p($errAttr('buyer_company')); ?>>
+							<?php print_unescaped($errHtml('buyer_company')); ?>
 						</div>
 						<div class="bck-field">
 							<label class="bck-label" for="bck-manual-note"><?php p($l->t('Staff note')); ?></label>

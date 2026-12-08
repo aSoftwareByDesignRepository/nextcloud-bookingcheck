@@ -968,6 +968,7 @@ class OrderService
 		?string $staffNote,
 		string $idemToken,
 		string $actor,
+		string $buyerCompany = '',
 	): array {
 		$existing = $this->orders->findByIdemToken($idemToken);
 		if ($existing !== null) {
@@ -987,6 +988,10 @@ class OrderService
 		if ($buyerEmail !== '' && (!filter_var($buyerEmail, FILTER_VALIDATE_EMAIL)
 			|| mb_strlen($buyerEmail) > 190)) {
 			$fields['buyer_email'] = 'Enter a valid email address, or leave it empty.';
+		}
+		$buyerCompany = trim($buyerCompany);
+		if (mb_strlen($buyerCompany) > 190) {
+			$fields['buyer_company'] = 'Company name is too long (max 190 characters).';
 		}
 		if (!in_array($targetType, ['event', 'slot', 'series'], true)) {
 			$fields['target_type'] = 'Unknown occurrence type.';
@@ -1059,6 +1064,7 @@ class OrderService
 			$order->setOfferingId($offeringId);
 			$order->setBuyerName($buyerName);
 			$order->setBuyerEmail($buyerEmail);
+			$order->setBuyerCompany($buyerCompany !== '' ? $buyerCompany : null);
 			$order->setBuyerLocale(Locales::canonicalize($buyerLocale));
 			$order->setAmountCents($total);
 			$order->setCurrency($priced['currency']);
