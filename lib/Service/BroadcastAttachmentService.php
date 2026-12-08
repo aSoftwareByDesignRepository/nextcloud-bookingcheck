@@ -123,7 +123,8 @@ class BroadcastAttachmentService
 		try {
 			$this->dir()->getFile($ref)->delete();
 		} catch (\Throwable) {
-			// already gone — delete is idempotent
+			// best-effort: already gone — delete is idempotent cleanup
+			return;
 		}
 	}
 

@@ -14,7 +14,7 @@ use OCP\AppFramework\Db\Entity;
 /**
  * Entity for the `bc_mail_tpl` table.
  *
- * @method int getId()
+ * @method int|null getId()
  * @method void setId(int $id)
  * @method string getKind()
  * @method void setKind(string $kind)
