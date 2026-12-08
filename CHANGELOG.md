@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.10.6 - 2026-12-08
+
+### Added
+
+- admin manual booking: `POST /api/orders/manual` + `/orders/new` two-step flow with server-side quote, payment modes (paid manual / invoice / free), idempotency token and optional buyer confirmation mail
+- roster CSV export per offering (`GET /api/reports/roster/{offeringId}.csv`, formula-injection-safe) with audit rows and buttons on reports + roster pages
+- broadcast attachments: one file (pdf/jpg/png, ≤5 MB, AV-gated) can ride a broadcast mail; outbox lifecycle purge after terminal state or 30 days, per-offering send-rate caps, admin UI picker + history indicator
+- `OrderNoDeleteContractTest` — no delete endpoint/UI/API for orders, ever
+
+### Fixed
+
+- harden booking envelope verification
+- keep responsive card content and actions inside tables; align native file picker controls
+- upgrade-backup snapshot/restore deletes hardened; rotation clamp test guard
+- support-us page migrated to `admin-support-us` class contract
+
+### Changed
+
+- `check-ui-api-client-contracts` registry entries for manual-order fields + broadcast attachment
+- shared license-page + config-transfer packs resynced; l10n 1274 keys × 16 locales parity
+
 ## 0.10.5 - 2026-11-24
 
 ### Fixed
