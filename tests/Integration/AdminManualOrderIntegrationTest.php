@@ -256,6 +256,32 @@ final class AdminManualOrderIntegrationTest extends TestCase
 		self::assertSame(2, $this->eventCounters($f['event'])['sold']);
 	}
 
+	public function testManualOrderCanBeCancelledWithoutResurrection(): void
+	{
+		$f = $this->seedOffering(5, ['price_cents' => 2500]);
+		$amount = $this->quote($f['offering'], $f['event'], 2);
+		$r = $this->create($f['offering'], $f['event'], 2, $amount, $this->idem('cancel'));
+		$orderId = (int)$r['order']->getId();
+
+		$this->orders->transitionToCancelled($orderId, 'itest-admin');
+
+		$qb = $this->db->getQueryBuilder();
+		$status = $qb->select('status')->from('bc_order')
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($orderId)))
+			->executeQuery()->fetchOne();
+		self::assertSame('cancelled', $status);
+		self::assertSame(0, $this->eventCounters($f['event'])['sold']);
+		self::assertContains('order.cancelled', $this->auditActions($orderId));
+
+		// Repeating the correction is an idempotent no-op, not a resurrection.
+		$this->orders->transitionToCancelled($orderId, 'itest-admin');
+		$qb = $this->db->getQueryBuilder();
+		self::assertSame('cancelled', $qb->select('status')->from('bc_order')
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($orderId)))
+			->executeQuery()->fetchOne());
+		self::assertSame(0, $this->eventCounters($f['event'])['sold']);
+	}
+
 	public function testInvoiceOpenCreatesOpenReceivable(): void
 	{
 		$f = $this->seedOffering(5, ['price_cents' => 3000, 'invoice_pay' => 1]);
