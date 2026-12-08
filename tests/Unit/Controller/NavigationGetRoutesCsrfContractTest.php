@@ -37,6 +37,7 @@ final class NavigationGetRoutesCsrfContractTest extends TestCase
 		'report#datev',          // method=get form, templates/admin/reports.php
 		'report#exportZip',      // raw <a href> download link
 		'report#downloadStats',  // raw <a href> download link
+		'report#rosterCsv',      // raw <a href> download link (reports + roster pages)
 	];
 
 	private static function appRoot(): string
@@ -120,7 +121,7 @@ final class NavigationGetRoutesCsrfContractTest extends TestCase
 
 	public function testReportExportsAreReachableByBrowserNavigation(): void
 	{
-		foreach (['datev', 'exportZip', 'downloadStats'] as $action) {
+		foreach (['datev', 'exportZip', 'downloadStats', 'rosterCsv'] as $action) {
 			self::assertTrue(
 				self::methodCarriesNoCsrf('report', $action),
 				"report#{$action} is a tokenless <a href>/get-form download — "

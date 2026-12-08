@@ -33,6 +33,7 @@ class BroadcastController extends Controller
 		private readonly BroadcastService $service,
 		private readonly AuditService $audit,
 		private readonly IUserSession $userSession,
+		private readonly \OCA\BookingCheck\Service\BroadcastAttachmentService $attachments,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -50,7 +51,11 @@ class BroadcastController extends Controller
 			fn ($b) => $b->jsonSerialize(), $all))]);
 	}
 
-	/** POST /api/offerings/{id}/broadcasts {subject, body, target_type?, target_id?} */
+	/**
+	 * POST /api/offerings/{id}/broadcasts {subject, body, target_type?, target_id?}
+	 * Dual encoding: JSON/form bodies unchanged; multipart/form-data may also
+	 * carry `attachment` (FM-03 — PDF/JPG/PNG ≤5 MB, private appdata storage).
+	 */
 	#[NoAdminRequired]
 	public function send(int $id): JSONResponse
 	{
@@ -62,12 +67,33 @@ class BroadcastController extends Controller
 		$occurrence = ($ttype !== '' && $tid !== null) ? [$ttype, $tid] : null;
 		$uid = $this->userSession->getUser()?->getUID() ?? 'system';
 
-		$r = $this->service->send($id, $occurrence,
-			(string)$this->request->getParam('subject', ''),
-			(string)$this->request->getParam('body', ''),
-			$uid);
+		$attachment = null;
+		$file = $this->request->getUploadedFile('attachment');
+		if (is_array($file) && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+			// store BEFORE send — on any send-side failure the ref is dropped
+			// below so a rejected broadcast never orphans a blob
+			$attachment = $this->attachments->store($file);
+		}
+		try {
+			$r = $this->service->send($id, $occurrence,
+				(string)$this->request->getParam('subject', ''),
+				(string)$this->request->getParam('body', ''),
+				$uid, $attachment);
+		} catch (\Throwable $e) {
+			if ($attachment !== null) {
+				$this->attachments->delete($attachment['ref']);
+			}
+			throw $e;
+		}
 		$this->audit->log(null, $id, $uid, 'broadcast.sent',
-			null, (string)$r['broadcastId'] . ':' . $r['recipients']);
+			null, (string)$r['broadcastId'] . ':' . $r['recipients'],
+			$attachment === null ? [] : [
+				'attachment' => [
+					'name' => $attachment['name'],
+					'size' => $attachment['size'],
+					'sha256' => $attachment['sha256'],
+				],
+			]);
 		return $this->ok($r, 201);
 	}
 }

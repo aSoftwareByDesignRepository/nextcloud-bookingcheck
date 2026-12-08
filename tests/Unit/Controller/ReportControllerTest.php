@@ -46,6 +46,8 @@ final class ReportControllerTest extends TestCase
 			$this->datev,
 			$this->createMock(IDBConnection::class),
 			$this->createMock(DownloadLogMapper::class),
+			$this->createMock(\OCA\BookingCheck\Service\AuditService::class),
+			$this->createMock(\OCP\IUserSession::class),
 		);
 	}
 

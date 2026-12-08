@@ -13,11 +13,14 @@ $occurrences = $_['occurrences'] ?? [];
 		<select id="bck-roster-occ" class="bck-toolbar__search" data-bck-roster-picker>
 			<option value=""><?php p($l->t('Choose…')); ?></option>
 			<?php foreach ($occurrences as $o): ?>
-				<option value="<?php p((string)$o['type'] . ':' . (int)$o['id']); ?>">
+				<option value="<?php p((string)$o['type'] . ':' . (int)$o['id']); ?>"
+					data-offering="<?php p((int)$o['offering_id']); ?>">
 					<?php p((string)$o['title'] . ' — ' . (string)$o['starts_at'] . ' (' . (int)$o['sold'] . '/' . (int)$o['capacity'] . ')'); ?>
 				</option>
 			<?php endforeach; ?>
 		</select>
+		<a id="bck-roster-csv" class="bck-btn bck-btn--secondary" href="#" hidden
+			aria-disabled="true"><?php p($l->t('Download CSV')); ?></a>
 	</div>
 	<div id="bck-roster-list" class="bck-card">
 		<div class="bck-card__body">

@@ -34,6 +34,8 @@ class ReportController extends Controller
 		private readonly \OCA\BookingCheck\Service\DatevExportService $datev,
 		private readonly \OCP\IDBConnection $db,
 		private readonly \OCA\BookingCheck\Db\DownloadLogMapper $downloadLog,
+		private readonly \OCA\BookingCheck\Service\AuditService $audit,
+		private readonly \OCP\IUserSession $userSession,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -134,7 +136,63 @@ class ReportController extends Controller
 		$resp->addHeader('Content-Type', 'application/zip');
 		$resp->addHeader('Content-Disposition',
 			'attachment; filename="bookingcheck-export-' . (int)$offering->getId() . '.zip"');
+		// adoption metric (spec §11): zip vs one-click roster CSV ratio
+		$this->audit->log(null, $offeringId, $this->uid(), 'report.export_zip');
 		return $resp;
+	}
+
+	/**
+	 * FM-02 — one-click participant CSV (no ZIP detour). Optional
+	 * occurrence filter: `?target_type=event|slot|series&target_id=N`.
+	 * Same columns + formula-safety as the roster inside the ZIP;
+	 * #[NoCSRFRequired] for the same raw-<a> reason as exportZip.
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function rosterCsv(int $offeringId): DataDownloadResponse
+	{
+		$offering = $this->offerings->find($offeringId);
+		if ($offering === null) {
+			throw new \OCA\BookingCheck\Exception\NotFoundException();
+		}
+		$ttype = trim((string)$this->request->getParam('target_type', ''));
+		$tid = $this->strictId($this->request->getParam('target_id'));
+		if ($ttype === '' || $tid === null || !$this->targetOwnedBy($ttype, $tid, $offeringId)) {
+			// foreign/unknown target and missing filter params collapse
+			// into the same 404 — no existence oracle
+			if ($ttype !== '' || $this->request->getParam('target_id') !== null) {
+				throw new \OCA\BookingCheck\Exception\NotFoundException();
+			}
+			$ttype = null;
+			$tid = null;
+		}
+		$csv = $this->csv->roster($offeringId, $ttype, $tid);
+		$filename = 'bookingcheck-roster-' . $offeringId
+			. ($ttype !== null ? '-' . $ttype . '-' . $tid : '') . '.csv';
+		$this->audit->log(null, $offeringId, $this->uid(), 'report.roster_csv', null, null,
+			$ttype !== null ? ['target' => $ttype . ':' . $tid] : []);
+		$resp = new DataDownloadResponse($csv, $filename, 'text/csv');
+		$resp->addHeader('Cache-Control', 'no-store, private');
+		return $resp;
+	}
+
+	private function targetOwnedBy(string $type, int $id, int $offeringId): bool
+	{
+		$table = ['event' => 'bc_event', 'slot' => 'bc_slot', 'series' => 'bc_series'][$type] ?? null;
+		if ($table === null) {
+			return false;
+		}
+		$qb = $this->db->getQueryBuilder();
+		$owner = $qb->select('offering_id')->from($table)
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($id,
+				\OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)))
+			->executeQuery()->fetchOne();
+		return $owner !== false && (int)$owner === $offeringId;
+	}
+
+	private function uid(): string
+	{
+		return $this->userSession->getUser()?->getUID() ?? 'system';
 	}
 
 	/**

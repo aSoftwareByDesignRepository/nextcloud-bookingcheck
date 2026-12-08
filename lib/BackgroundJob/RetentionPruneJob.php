@@ -25,6 +25,7 @@ class RetentionPruneJob extends TimedJob
 		private readonly IDBConnection $db,
 		private readonly ILockingProvider $locking,
 		private readonly LoggerInterface $logger,
+		private readonly \OCA\BookingCheck\Service\BroadcastAttachmentService $broadcastAttachments,
 	) {
 		parent::__construct($time);
 		$this->setInterval(86400);
@@ -56,6 +57,12 @@ class RetentionPruneJob extends TimedJob
 
 	private function doRun($argument): void
 	{
+		// FM-03: broadcast attachment blobs — terminal-outbox sweep first,
+		// then the 30-day TTL backstop (lost/dead-lettered rows must not
+		// pin the file forever)
+		$this->broadcastAttachments->purgeTerminal();
+		$this->broadcastAttachments->purgeExpired();
+
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete('bc_otp')->where($qb->expr()->lt('expires_at',
 			$qb->createNamedParameter(new \DateTimeImmutable('-7 days'), 'datetime_immutable')));

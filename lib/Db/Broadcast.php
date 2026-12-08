@@ -32,6 +32,16 @@ use OCP\AppFramework\Db\Entity;
  * @method void setSentAt(\DateTimeImmutable $sentAt)
  * @method int getRcptCount()
  * @method void setRcptCount(int $rcptCount)
+ * @method string|null getAttachmentRef()
+ * @method void setAttachmentRef(?string $attachmentRef)
+ * @method string|null getAttachmentName()
+ * @method void setAttachmentName(?string $attachmentName)
+ * @method int|null getAttachmentSize()
+ * @method void setAttachmentSize(?int $attachmentSize)
+ * @method string|null getAttachmentSha256()
+ * @method void setAttachmentSha256(?string $attachmentSha256)
+ * @method int getAttachmentPurged()
+ * @method void setAttachmentPurged(int $attachmentPurged)
  */
 class Broadcast extends Entity
 {
@@ -43,6 +53,11 @@ class Broadcast extends Entity
 	protected $sentBy;
 	protected $sentAt;
 	protected $rcptCount;
+	protected $attachmentRef;
+	protected $attachmentName;
+	protected $attachmentSize;
+	protected $attachmentSha256;
+	protected $attachmentPurged;
 
 	public function __construct()
 	{
@@ -50,6 +65,8 @@ class Broadcast extends Entity
 		$this->addType('offeringId', 'integer');
 		$this->addType('sentAt', 'datetime_immutable');
 		$this->addType('rcptCount', 'integer');
+		$this->addType('attachmentSize', 'integer');
+		$this->addType('attachmentPurged', 'integer');
 	}
 
 	public function jsonSerialize(): array
@@ -64,6 +81,9 @@ class Broadcast extends Entity
 			'sentBy' => $this->sentBy,
 			'sentAt' => $this->sentAt === null ? null : $this->sentAt->format(\DateTimeInterface::ATOM),
 			'rcptCount' => (int)$this->rcptCount,
+			'attachmentName' => $this->attachmentName,
+			'attachmentSize' => $this->attachmentSize === null ? null : (int)$this->attachmentSize,
+			'attachmentPurged' => (int)$this->attachmentPurged === 1,
 		];
 	}
 }

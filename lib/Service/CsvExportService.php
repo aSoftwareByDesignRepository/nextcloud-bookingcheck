@@ -56,8 +56,10 @@ class CsvExportService
 	/** Per-offering roster for the seller zip export — same cell safety.
 	 *  Cart orders span offerings: the LINE's target decides which roster
 	 *  a row belongs on — filtering o.offering_id (the lead) would list
-	 *  foreign-offering attendees here and drop them from their own. */
-	public function roster(int $offeringId): string
+	 *  foreign-offering attendees here and drop them from their own.
+	 *  FM-02: $targetType/$targetId narrow the export to one occurrence;
+	 *  ownership of the target is the CALLER's check (ReportController). */
+	public function roster(int $offeringId, ?string $targetType = null, ?int $targetId = null): string
 	{
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('o.ref', 'o.buyer_name', 'o.buyer_email', 'o.status', 'o.paid_at',
@@ -83,6 +85,11 @@ class CsvExportService
 			->andWhere($qb->expr()->eq('o.is_test', $qb->createNamedParameter(0)))
 			->orderBy('o.id', 'ASC')
 			->setMaxResults(50000);
+		if ($targetType !== null && $targetId !== null) {
+			$qb->andWhere($qb->expr()->eq('l.target_type', $qb->createNamedParameter($targetType)))
+				->andWhere($qb->expr()->eq('l.target_id',
+					$qb->createNamedParameter($targetId, \OCP\DB\QueryBuilder\IQueryBuilder::PARAM_INT)));
+		}
 		$out = fopen('php://temp', 'w+');
 		if ($out === false) {
 			throw new \RuntimeException('Could not open temp stream');

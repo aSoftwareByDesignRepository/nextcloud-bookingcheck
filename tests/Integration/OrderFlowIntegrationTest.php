@@ -1709,7 +1709,8 @@ final class OrderFlowIntegrationTest extends TestCase
 			\OC::$server->get(\OCP\AppFramework\Utility\ITimeFactory::class),
 			$this->db,
 			\OC::$server->get(\OCP\Lock\ILockingProvider::class),
-			\OC::$server->get(\Psr\Log\LoggerInterface::class));
+			\OC::$server->get(\Psr\Log\LoggerInterface::class),
+			\OC::$server->get(\OCA\BookingCheck\Service\BroadcastAttachmentService::class));
 		$job->start(\OC::$server->get(\OCP\BackgroundJob\IJobList::class));
 
 		foreach ([['bc_otp', $otpId], ['bc_portal_sess', $sessId],

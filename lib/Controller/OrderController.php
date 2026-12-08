@@ -107,6 +107,13 @@ class OrderController extends Controller
 			'filterQ' => $q,
 			'total' => $total,
 			'truncated' => count($rows) >= 500 && $total > count($rows),
+			'pageActions' => [[
+				'label' => \OCP\Server::get(\OCP\L10N\IFactory::class)
+					->get($this->appName)->t('Add booking'),
+				'href' => $this->urlGenerator->linkToRoute('bookingcheck.order.newForm'),
+				'primary' => true,
+				'icon' => 'plus',
+			]],
 		]);
 	}
 
@@ -138,6 +145,231 @@ class OrderController extends Controller
 			'invoices' => array_map(fn ($i) => $i->jsonSerialize(),
 				$this->invoices->findByOrder($id)),
 		]);
+	}
+
+	/**
+	 * FM-01 — desk entry form (GET renders, POST is the no-JS fallback).
+	 * No-JS flow is a real two-step: first submit computes the server
+	 * price and re-renders a confirm page with the total pinned into a
+	 * hidden input — the same echo-contract the JS client satisfies via
+	 * the quote endpoint.
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function newForm(): TemplateResponse
+	{
+		return $this->manualFormResponse();
+	}
+
+	/**
+	 * FM-01 — no-JS fallback POST. Deliberately NOT NoCSRFRequired:
+	 * SecurityMiddleware validates the form's requesttoken field (this is
+	 * a money-adjacent mutation; navigation-GET exemption must not leak
+	 * onto a state-changing verb).
+	 */
+	#[NoAdminRequired]
+	public function newPost(): \OCP\AppFramework\Http\Response
+	{
+		$in = $this->manualParams();
+		if (!empty($in['confirm'])) {
+			// step 2 — the pinned total was echoed back: create.
+			try {
+				$r = $this->orders->createAdminOrder(
+					$in['offering_id'], $in['target_type'], $in['target_id'], $in['seats'],
+					$in['buyer_name'], $in['buyer_email'], $in['buyer_locale'],
+					$in['payment_mode'], $in['amount_confirmed_cents'],
+					$in['send_confirmation'], $in['note'], $in['idem_token'], $this->uid());
+				return new \OCP\AppFramework\Http\RedirectResponse(
+					$this->urlGenerator->linkToRoute('bookingcheck.order.show',
+						['id' => (int)$r['order']->getId()]));
+			} catch (ValidationException $e) {
+				return $this->manualFormResponse($in, $e->getFields());
+			} catch (NotFoundException) {
+				return $this->manualFormResponse($in, ['offering_id' => 'This offering is not available.']);
+			} catch (StateConflictException $e) {
+				return $this->manualFormResponse($in, ['seats' => $e->getMessage()]);
+			}
+		}
+		// step 1 — compute + pin the total for the confirm page.
+		try {
+			$quote = $this->orders->quoteAdminOrder(
+				$in['offering_id'] ?? 0, $in['target_type'], $in['target_id'] ?? 0, $in['seats']);
+		} catch (\Throwable) {
+			// validation re-runs on step 2; an unquotable selection just
+			// bounces back to the form instead of dying on the preview
+			return $this->manualFormResponse($in, ['offering_id' => 'This offering is not available.']);
+		}
+		$in['amount_confirmed_cents'] = $quote['totalCents'];
+		return $this->manualFormResponse($in, [], $quote);
+	}
+
+	/**
+	 * @param array<string,mixed> $prefill
+	 * @param array<string,string> $errors
+	 * @param array{totalCents:int,currency:string,invoiceAllowed:bool}|null $quote
+	 */
+	private function manualFormResponse(array $prefill = [], array $errors = [], ?array $quote = null): TemplateResponse
+	{
+		return new TemplateResponse($this->appName, 'admin/order-new', [
+			'navId' => 'orders',
+			'requesttoken' => \OCP\Util::callRegister(),
+			'offerings' => $this->bookableOfferings(),
+			'prefill' => $prefill,
+			'errors' => $errors === [] ? null : $errors,
+			'confirm' => $quote,
+		]);
+	}
+
+	/** Shared param extraction for the JSON endpoint and the form POST. */
+	private function manualParams(): array
+	{
+		$amountRaw = $this->request->getParam('amount_confirmed_cents');
+		$sendRaw = $this->request->getParam('send_confirmation');
+		$locale = trim((string)$this->request->getParam('buyer_locale', ''));
+		if ($locale === '') {
+			$locale = \OCP\Server::get(\OCP\L10N\IFactory::class)
+				->get($this->appName)->getLanguageCode();
+		}
+		$targetType = (string)$this->request->getParam('target_type', '');
+		$targetId = $this->strictId($this->request->getParam('target_id'));
+		if ($targetType === '' && $targetId === null) {
+			// the form's single picker posts "type:id" — split it here so
+			// the no-JS path and JSON callers share one contract
+			$combined = (string)$this->request->getParam('target', '');
+			if (preg_match('/^(event|slot|series):(\d+)$/', $combined, $m)) {
+				$targetType = $m[1];
+				$targetId = (int)$m[2];
+			}
+		}
+		return [
+			'offering_id' => $this->strictId($this->request->getParam('offering_id')),
+			'target_type' => $targetType,
+			'target_id' => $targetId,
+			'seats' => (int)$this->request->getParam('seats', 1),
+			'buyer_name' => (string)$this->request->getParam('buyer_name', ''),
+			'buyer_email' => (string)$this->request->getParam('buyer_email', ''),
+			'buyer_locale' => $locale,
+			'payment_mode' => (string)$this->request->getParam('payment_mode', 'paid_manual'),
+			'amount_confirmed_cents' => is_scalar($amountRaw) && preg_match('/^\d+$/', (string)$amountRaw)
+				? (int)$amountRaw : -1,
+			'send_confirmation' => in_array($sendRaw, [true, 1, '1', 'true'], true),
+			'note' => trim((string)$this->request->getParam('note', '')),
+			'idem_token' => (string)$this->request->getParam('idem_token', ''),
+			'confirm' => $this->request->getParam('confirm') === '1',
+		];
+	}
+
+	/**
+	 * FM-01 — JSON create (POST /api/orders/manual). The client must echo
+	 * the server-computed total; idem_token makes double submits safe.
+	 */
+	#[NoAdminRequired]
+	public function createManual(): JSONResponse
+	{
+		$in = $this->manualParams();
+		if ($in['offering_id'] === null || $in['target_id'] === null) {
+			throw new NotFoundException();
+		}
+		if ($in['idem_token'] === '') {
+			// JS always mints one; a bare caller gets a per-request token so
+			// idempotency never accidentally replays a stranger's booking.
+			$in['idem_token'] = 'a' . bin2hex(random_bytes(12));
+		}
+		$r = $this->orders->createAdminOrder(
+			$in['offering_id'], $in['target_type'], $in['target_id'], $in['seats'],
+			$in['buyer_name'], $in['buyer_email'], $in['buyer_locale'],
+			$in['payment_mode'], $in['amount_confirmed_cents'],
+			$in['send_confirmation'], $in['note'], $in['idem_token'], $this->uid());
+		$o = $r['order'];
+		return $this->ok([
+			'orderId' => (int)$o->getId(),
+			'ref' => $o->getRef(),
+			'status' => $o->getStatus(),
+			'amountCents' => (int)$o->getAmountCents(),
+			'currency' => $o->getCurrency(),
+			'action' => $r['action'],
+		], 201);
+	}
+
+	/** FM-01 — price preview for the manual form (read-only). */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function manualQuote(): JSONResponse
+	{
+		$offeringId = $this->strictId($this->request->getParam('offering_id'));
+		$targetId = $this->strictId($this->request->getParam('target_id'));
+		if ($offeringId === null || $targetId === null) {
+			return $this->notFound();
+		}
+		return $this->ok($this->orders->quoteAdminOrder(
+			$offeringId, (string)$this->request->getParam('target_type', ''),
+			$targetId, (int)$this->request->getParam('seats', 1)));
+	}
+
+	/**
+	 * Published offerings with their bookable occurrences (events, slots,
+	 * series) — powers the manual-booking pickers. Offerings without any
+	 * bookable target are omitted rather than listed as dead ends.
+	 */
+	private function bookableOfferings(): array
+	{
+		$out = [];
+		$now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
+		foreach ($this->offeringsForManual() as $o) {
+			$oid = (int)$o['id'];
+			$targets = [];
+			foreach (['event' => 'bc_event', 'slot' => 'bc_slot'] as $type => $table) {
+				$qb = $this->db->getQueryBuilder();
+				$qb->select('t.id', 't.starts_at', 't.capacity', 't.sold', 't.held')
+					->from($table, 't')
+					->where($qb->expr()->eq('t.offering_id', $qb->createNamedParameter($oid)))
+					->orderBy('t.starts_at', 'ASC');
+				if ($type === 'event') {
+					$qb->andWhere($qb->expr()->eq('t.status',
+						$qb->createNamedParameter('scheduled')));
+				}
+				foreach ($qb->executeQuery()->fetchAll() as $row) {
+					$targets[] = [
+						'type' => $type, 'id' => (int)$row['id'],
+						'starts_at' => (string)$row['starts_at'],
+						'remaining' => (int)$row['capacity'] - (int)$row['sold'] - (int)$row['held'],
+						'past' => (string)$row['starts_at'] < $now,
+					];
+				}
+			}
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('id', 'title', 'capacity', 'sold', 'held')
+				->from('bc_series')
+				->where($qb->expr()->eq('offering_id', $qb->createNamedParameter($oid)));
+			foreach ($qb->executeQuery()->fetchAll() as $row) {
+				$targets[] = [
+					'type' => 'series', 'id' => (int)$row['id'],
+					'starts_at' => (string)$row['title'],
+					'remaining' => (int)$row['capacity'] - (int)$row['sold'] - (int)$row['held'],
+					'past' => false,
+				];
+			}
+			if ($targets === []) {
+				continue;
+			}
+			$out[] = [
+				'id' => $oid,
+				'title' => (string)$o['title'],
+				'invoicePay' => (int)$o['invoice_pay'] === 1,
+				'targets' => $targets,
+			];
+		}
+		return $out;
+	}
+
+	private function offeringsForManual(): array
+	{
+		$qb = $this->db->getQueryBuilder();
+		return $qb->select('id', 'title', 'invoice_pay')
+			->from('bc_offering')
+			->where($qb->expr()->eq('status', $qb->createNamedParameter('published')))
+			->orderBy('title', 'ASC')
+			->executeQuery()->fetchAll();
 	}
 
 	#[NoAdminRequired]

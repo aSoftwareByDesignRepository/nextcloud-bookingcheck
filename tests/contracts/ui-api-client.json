@@ -1,0 +1,269 @@
+{
+	"schemaVersion": 1,
+	"appId": "bookingcheck",
+	"companionDir": null,
+	"contracts": [
+		{
+			"id": "manual-order-payment-mode",
+			"param": "payment_mode",
+			"description": "FM-01: server requires one of paid_manual|invoice_open|free; the desk form shows exactly those modes (invoice/free cards unhidden only when eligible).",
+			"errorCodes": [],
+			"server": [
+				{
+					"file": "lib/Controller/OrderController.php",
+					"needles": [
+						"getParam('payment_mode'"
+					]
+				},
+				{
+					"file": "lib/Service/OrderService.php",
+					"needles": [
+						"'paid_manual', 'invoice_open', 'free'"
+					]
+				}
+			],
+			"web": [
+				{
+					"file": "templates/admin/order-new.php",
+					"needles": [
+						"name=\"payment_mode\"",
+						"value=\"paid_manual\"",
+						"value=\"invoice_open\"",
+						"value=\"free\""
+					]
+				},
+				{
+					"file": "js/pages/admin.js",
+					"needles": [
+						"payment_mode:"
+					]
+				}
+			],
+			"mobile": null
+		},
+		{
+			"id": "manual-order-amount-echo",
+			"param": "amount_confirmed_cents",
+			"description": "FM-01/MOM-02: the client must echo the server-computed total — the form pins the quote response into this field.",
+			"errorCodes": [],
+			"server": [
+				{
+					"file": "lib/Controller/OrderController.php",
+					"needles": [
+						"getParam('amount_confirmed_cents')"
+					]
+				},
+				{
+					"file": "lib/Service/OrderService.php",
+					"needles": [
+						"'amount_confirmed_cents' => 'The price changed. Check the total and confirm.'"
+					]
+				}
+			],
+			"web": [
+				{
+					"file": "templates/admin/order-new.php",
+					"needles": [
+						"name=\"amount_confirmed_cents\"",
+						"id=\"bck-manual-amount\""
+					]
+				},
+				{
+					"file": "js/pages/admin.js",
+					"needles": [
+						"amount_confirmed_cents:",
+						"bck-manual-amount"
+					]
+				}
+			],
+			"mobile": null
+		},
+		{
+			"id": "manual-order-idem-token",
+			"param": "idem_token",
+			"description": "FM-01: idempotency token (8–36 chars) makes double submits safe; JS mints one per form instance.",
+			"errorCodes": [],
+			"server": [
+				{
+					"file": "lib/Controller/OrderController.php",
+					"needles": [
+						"getParam('idem_token'"
+					]
+				},
+				{
+					"file": "lib/Service/OrderService.php",
+					"needles": [
+						"findByIdemToken",
+						"'Invalid idempotency token.'"
+					]
+				}
+			],
+			"web": [
+				{
+					"file": "templates/admin/order-new.php",
+					"needles": [
+						"name=\"idem_token\"",
+						"bck-manual-idem"
+					]
+				},
+				{
+					"file": "js/pages/admin.js",
+					"needles": [
+						"idem_token:",
+						"mintIdem"
+					]
+				}
+			],
+			"mobile": null
+		},
+		{
+			"id": "manual-order-buyer-name",
+			"param": "buyer_name",
+			"description": "FM-01: participant name is required (2–190 chars, same bounds as validateBuyer).",
+			"errorCodes": [],
+			"server": [
+				{
+					"file": "lib/Controller/OrderController.php",
+					"needles": [
+						"getParam('buyer_name'"
+					]
+				},
+				{
+					"file": "lib/Service/OrderService.php",
+					"needles": [
+						"fields['buyer_name']",
+						"mb_strlen($buyerName) < 2"
+					]
+				}
+			],
+			"web": [
+				{
+					"file": "templates/admin/order-new.php",
+					"needles": [
+						"name=\"buyer_name\"",
+						"required",
+						"maxlength=\"190\""
+					]
+				},
+				{
+					"file": "js/pages/admin.js",
+					"needles": [
+						"buyer_name:",
+						"bck-manual-name"
+					]
+				}
+			],
+			"mobile": null
+		},
+		{
+			"id": "manual-order-seats",
+			"param": "seats",
+			"description": "FM-01: seat count required, 1–50.",
+			"errorCodes": [],
+			"server": [
+				{
+					"file": "lib/Controller/OrderController.php",
+					"needles": [
+						"getParam('seats'"
+					]
+				},
+				{
+					"file": "lib/Service/OrderService.php",
+					"needles": [
+						"'Enter a number of seats from 1 to 50.'"
+					]
+				}
+			],
+			"web": [
+				{
+					"file": "templates/admin/order-new.php",
+					"needles": [
+						"name=\"seats\"",
+						"min=\"1\"",
+						"max=\"50\""
+					]
+				},
+				{
+					"file": "js/pages/admin.js",
+					"needles": [
+						"seats:",
+						"bck-manual-seats"
+					]
+				}
+			],
+			"mobile": null
+		},
+		{
+			"id": "manual-order-target",
+			"param": "target_type",
+			"description": "FM-01: occurrence is required as type:id — the form's single picker posts the combined token; the controller splits it.",
+			"errorCodes": [],
+			"server": [
+				{
+					"file": "lib/Controller/OrderController.php",
+					"needles": [
+						"getParam('target_type'",
+						"getParam('target_id'",
+						"(event|slot|series):"
+					]
+				}
+			],
+			"web": [
+				{
+					"file": "templates/admin/order-new.php",
+					"needles": [
+						"name=\"target\"",
+						"required"
+					]
+				},
+				{
+					"file": "js/pages/admin.js",
+					"needles": [
+						"target_type:",
+						"target_id:",
+						"splitTarget"
+					]
+				}
+			],
+			"mobile": null
+		},
+		{
+			"id": "broadcast-attachment",
+			"param": "attachment",
+			"description": "FM-03: optional multipart file on POST /api/offerings/{id}/broadcasts; the broadcast form exposes a file picker and switches to FormData only when a file is selected.",
+			"errorCodes": [],
+			"server": [
+				{
+					"file": "lib/Controller/BroadcastController.php",
+					"needles": [
+						"getUploadedFile('attachment')"
+					]
+				},
+				{
+					"file": "lib/Service/BroadcastAttachmentService.php",
+					"needles": [
+						"'attachment' => 'File is too large (max 5 MB).'"
+					]
+				}
+			],
+			"web": [
+				{
+					"file": "templates/admin/offering-detail.php",
+					"needles": [
+						"name=\"attachment\"",
+						"id=\"bck-bc-file\""
+					]
+				},
+				{
+					"file": "js/pages/admin.js",
+					"needles": [
+						"bck-bc-file",
+						"formData",
+						"mfd.append('attachment', file)"
+					]
+				}
+			],
+			"mobile": null
+		}
+	]
+}

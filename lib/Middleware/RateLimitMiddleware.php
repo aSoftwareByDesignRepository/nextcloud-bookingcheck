@@ -56,6 +56,12 @@ class RateLimitMiddleware extends Middleware
 		// upload churn: deleted rows free the quota, so without a cap a
 		// paid-order holder could write unbounded blobs + DB rows
 		['needles' => ['/pub/m/', '/uploads'],     'verbs' => ['POST', 'DELETE'], 'action' => 'bck_upload', 'sleep' => 400],
+		// FM-01: desk entry mints holds + orders server-side — cap churn on
+		// a leaked/rogue session the same way public mutations are capped
+		['needles' => ['/api/orders/manual'],      'verbs' => ['POST'], 'action' => 'bck_admin_manual', 'sleep' => 400],
+		// FM-03: a broadcast POST fans out to every paid buyer — a
+		// compromised admin session must not mailbomb at machine speed
+		['needles' => ['/api/offerings/', '/broadcasts'], 'verbs' => ['POST'], 'action' => 'bck_broadcast', 'sleep' => 400],
 	];
 
 	public function __construct(

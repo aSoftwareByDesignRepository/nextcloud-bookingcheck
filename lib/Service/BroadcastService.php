@@ -31,15 +31,23 @@ class BroadcastService
 	) {
 	}
 
+	private const MAX_PER_MINUTE = 5;
+	private const MAX_PER_DAY = 50;
+
 	/**
 	 * @param array{0:string,1:int}|null $occurrence [target_type,target_id] filter
-	 * @return array{broadcastId:int,recipients:int}
+	 * @param array{ref:string,name:string,size:int,mime:string,sha256:string}|null $attachment
+	 *   stored attachment metadata (BroadcastAttachmentService::store), null = none
+	 * @return array{broadcastId:int,recipients:int,attachment:array{name:string,size:int}|null}
 	 */
-	public function send(int $offeringId, ?array $occurrence, string $subject, string $bodyMd, string $sentBy): array
+	public function send(int $offeringId, ?array $occurrence, string $subject, string $bodyMd, string $sentBy, ?array $attachment = null): array
 	{
 		$this->license->requireFeature('broadcasts');
 		$subject = trim($subject);
 		$bodyMd = trim($bodyMd);
+		// compromised-admin blast radius: fan-out is bounded per offering —
+		// a scripted session cannot mailbomb the buyer list at machine speed
+		$this->assertSendBudget($offeringId);
 		$fields = [];
 		if (mb_strlen($subject) < 3 || mb_strlen($subject) > 190) {
 			$fields['subject'] = 'Subject must be 3–190 characters.';
@@ -86,6 +94,35 @@ class BroadcastService
 		}
 		$rows = $qb->executeQuery()->fetchAll();
 
+		// Insert the audit row FIRST — queued outbox payloads carry
+		// broadcast_id so the attachment sweeper can tell terminal from
+		// in-flight without a second join table.
+		$b = new Broadcast();
+		$b->setOfferingId($offeringId);
+		$b->setScope($occurrence === null ? 'all' : $occurrence[0] . ':' . $occurrence[1]);
+		$b->setSubject($subject);
+		$b->setBodyMd($bodyMd);
+		$b->setSentBy($sentBy);
+		$b->setSentAt(new \DateTimeImmutable());
+		$b->setRcptCount(0);
+		if ($attachment !== null) {
+			$b->setAttachmentRef($attachment['ref']);
+			$b->setAttachmentName($attachment['name']);
+			$b->setAttachmentSize($attachment['size']);
+			$b->setAttachmentSha256($attachment['sha256']);
+			$b->setAttachmentPurged(0);
+		}
+		$this->broadcasts->insert($b);
+
+		$extra = ['broadcast_id' => (int)$b->getId()];
+		if ($attachment !== null) {
+			$extra['attachment'] = [
+				'ref' => $attachment['ref'],
+				'name' => $attachment['name'],
+				'mime' => $attachment['mime'],
+			];
+		}
+
 		$sent = 0;
 		$seen = [];
 		foreach ($rows as $r) {
@@ -95,21 +132,44 @@ class BroadcastService
 			}
 			$seen[$to] = true;
 			if ($this->email->queue('broadcast', $to, (string)$r['buyer_locale'],
-				['subject' => $subject, 'body' => $bodyMd])) {
+				['subject' => $subject, 'body' => $bodyMd] + $extra)) {
 				$sent++;
 			}
 		}
 
-		$b = new Broadcast();
-		$b->setOfferingId($offeringId);
-		$b->setScope($occurrence === null ? 'all' : $occurrence[0] . ':' . $occurrence[1]);
-		$b->setSubject($subject);
-		$b->setBodyMd($bodyMd);
-		$b->setSentBy($sentBy);
-		$b->setSentAt(new \DateTimeImmutable());
 		$b->setRcptCount($sent);
-		$this->broadcasts->insert($b);
+		$this->broadcasts->update($b);
 
-		return ['broadcastId' => (int)$b->getId(), 'recipients' => $sent];
+		return [
+			'broadcastId' => (int)$b->getId(),
+			'recipients' => $sent,
+			'attachment' => $attachment === null ? null
+				: ['name' => $attachment['name'], 'size' => $attachment['size']],
+		];
+	}
+
+	/** Per-offering send caps — soft ceilings a human operator never hits. */
+	private function assertSendBudget(int $offeringId): void
+	{
+		$qb = $this->db->getQueryBuilder();
+		$recent = (int)$qb->select($qb->func()->count('id'))
+			->from('bc_broadcast')
+			->where($qb->expr()->eq('offering_id', $qb->createNamedParameter($offeringId)))
+			->andWhere($qb->expr()->gte('sent_at',
+				$qb->createNamedParameter(new \DateTimeImmutable('-1 minute'), 'datetime_immutable')))
+			->executeQuery()->fetchOne();
+		if ($recent >= self::MAX_PER_MINUTE) {
+			throw new ValidationException(['subject' => 'Too many broadcasts — wait a minute and try again.']);
+		}
+		$qb = $this->db->getQueryBuilder();
+		$today = (int)$qb->select($qb->func()->count('id'))
+			->from('bc_broadcast')
+			->where($qb->expr()->eq('offering_id', $qb->createNamedParameter($offeringId)))
+			->andWhere($qb->expr()->gte('sent_at',
+				$qb->createNamedParameter(new \DateTimeImmutable('-1 day'), 'datetime_immutable')))
+			->executeQuery()->fetchOne();
+		if ($today >= self::MAX_PER_DAY) {
+			throw new ValidationException(['subject' => 'Daily broadcast limit reached for this offering.']);
+		}
 	}
 }

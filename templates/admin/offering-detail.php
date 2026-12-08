@@ -324,6 +324,17 @@ $oid = (int)($_['offeringId'] ?? 0);
 						<option value=""><?php p($l->t('Every paid buyer')); ?></option>
 					</select>
 				</div>
+				<div class="bck-field">
+					<label class="bck-label" for="bck-bc-file"><?php p($l->t('Attachment (optional, PDF/JPG/PNG, max 5 MB)')); ?></label>
+					<input class="bck-input" id="bck-bc-file" name="attachment" type="file"
+						accept=".pdf,.jpg,.jpeg,.png" aria-describedby="bck-bc-file-hint">
+					<p class="bck-field__hint" id="bck-bc-file-hint"><?php p($l->t('You are sending this file to all paid buyers.')); ?></p>
+					<p class="bck-field__hint" id="bck-bc-file-picked" hidden>
+						<span id="bck-bc-file-name"></span>
+						<button type="button" class="bck-btn bck-btn--secondary bck-btn--small" id="bck-bc-file-remove"><?php p($l->t('Remove')); ?></button>
+					</p>
+					<p class="bck-field-error" id="bck-bc-file-error" role="alert" hidden></p>
+				</div>
 				<p class="bck-field-error" role="alert" hidden></p>
 				<button type="submit" class="bck-btn bck-btn--primary"><?php p($l->t('Send email')); ?></button>
 			</form>

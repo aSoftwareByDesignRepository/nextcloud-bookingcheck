@@ -45,7 +45,7 @@ class RosterController extends Controller
 		$occurrences = [];
 		foreach (['event' => 'bc_event', 'slot' => 'bc_slot'] as $type => $table) {
 			$qb = $this->db->getQueryBuilder();
-			$qb->select('t.id', 't.starts_at', 't.capacity', 't.sold', 'f.title')
+			$qb->select('t.id', 't.offering_id', 't.starts_at', 't.capacity', 't.sold', 'f.title')
 				->from($table, 't')
 				->innerJoin('t', 'bc_offering', 'f', $qb->expr()->eq('f.id', 't.offering_id'))
 				->where($qb->expr()->neq('f.status', $qb->createNamedParameter('archived')))

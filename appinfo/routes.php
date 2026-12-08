@@ -64,7 +64,11 @@ return [
 
 		// Orders
 		['name' => 'order#index',       'url' => '/orders',                        'verb' => 'GET'],
+		['name' => 'order#newForm',     'url' => '/orders/new',                    'verb' => 'GET'],
+		['name' => 'order#newPost',     'url' => '/orders/new',                    'verb' => 'POST'],
 		['name' => 'order#show',        'url' => '/orders/{id}',                   'verb' => 'GET',  'requirements' => ['id' => '\d+']],
+		['name' => 'order#createManual', 'url' => '/api/orders/manual',           'verb' => 'POST'],
+		['name' => 'order#manualQuote', 'url' => '/api/orders/manual-quote',      'verb' => 'GET'],
 		['name' => 'order#cancel',      'url' => '/api/orders/{id}/cancel',        'verb' => 'POST', 'requirements' => ['id' => '\d+']],
 		['name' => 'order#refundQuote', 'url' => '/api/orders/{id}/refund-quote',  'verb' => 'POST', 'requirements' => ['id' => '\d+']],
 		['name' => 'order#refund',      'url' => '/api/orders/{id}/refund',        'verb' => 'POST', 'requirements' => ['id' => '\d+']],
@@ -133,6 +137,7 @@ return [
 		['name' => 'report#export',     'url' => '/api/reports/export',            'verb' => 'POST'],
 		['name' => 'report#datev',      'url' => '/api/reports/datev',            'verb' => 'GET'],
 		['name' => 'report#exportZip',  'url' => '/api/reports/zip/{offeringId}', 'verb' => 'GET', 'requirements' => ['offeringId' => '\d+']],
+		['name' => 'report#rosterCsv',  'url' => '/api/reports/roster/{offeringId}.csv', 'verb' => 'GET', 'requirements' => ['offeringId' => '\d+']],
 		['name' => 'report#downloadStats','url' => '/api/reports/dlstats/{offeringId}', 'verb' => 'GET', 'requirements' => ['offeringId' => '\d+']],
 
 		// Audit viewer (pro)

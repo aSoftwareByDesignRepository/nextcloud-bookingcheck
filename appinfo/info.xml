@@ -464,7 +464,7 @@ BookingCheck превращает Nextcloud в систему продажи б�
 
 - Nextcloud 32–35 · PHP 8.2–8.5 · MySQL или PostgreSQL
 	]]></description>
-	<version>0.10.5</version>
+	<version>0.10.6</version>
 	<licence>AGPL-3.0-or-later</licence>
 	<author mail="info@software-by-design.de" homepage="https://nextcloud.software-by-design.de">Software by Design GbR</author>
 	<namespace>BookingCheck</namespace>

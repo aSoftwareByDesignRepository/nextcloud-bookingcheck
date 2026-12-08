@@ -236,8 +236,24 @@
 	var picker = document.querySelector('[data-bck-roster-picker]');
 	var listBox = document.getElementById('bck-roster-list');
 	if (picker && listBox) {
+		var rosterCsvBtn = document.getElementById('bck-roster-csv');
 		picker.addEventListener('change', function () {
 			var sel = picker.value.split(':');
+			// FM-02: direct CSV for the picked occurrence (offering-scoped,
+			// occurrence-filtered — the server re-checks ownership).
+			if (rosterCsvBtn) {
+				var opt = picker.selectedOptions && picker.selectedOptions[0];
+				var oid = opt ? opt.getAttribute('data-offering') : null;
+				if (sel.length === 2 && sel[1] && oid) {
+					rosterCsvBtn.href = BCK.appBase() + (BCK.boot.apiBase || '/api')
+						+ '/reports/roster/' + oid + '.csv?target_type=' + sel[0]
+						+ '&target_id=' + sel[1];
+					rosterCsvBtn.hidden = false;
+					rosterCsvBtn.removeAttribute('aria-disabled');
+				} else {
+					rosterCsvBtn.hidden = true;
+				}
+			}
 			if (sel.length !== 2 || !sel[1]) { return; }
 			BCK.api('/targets/' + sel[0] + '/' + sel[1] + '/roster', { method: 'GET' })
 				.then(function (data) {
@@ -833,11 +849,12 @@
 			BCK.api('/offerings/' + offeringId + '/broadcasts').then(function (d) {
 				var items = (d && d.broadcasts) || [];
 				bcList.innerHTML = tableBox(
-					[BCK.t('Subject'), BCK.t('Scope'), BCK.t('Sent'), BCK.t('Recipients')],
+					[BCK.t('Subject'), BCK.t('Scope'), BCK.t('Sent'), BCK.t('Recipients'), BCK.t('Attachment')],
 					items.map(function (b) {
 						return [
 							esc(b.subject), esc(b.scope),
-							esc(dt(b.sentAt)), esc(b.rcptCount)
+							esc(dt(b.sentAt)), esc(b.rcptCount),
+							esc(b.attachmentName || '—')
 						];
 					}), BCK.t('No messages sent yet.'));
 			}).catch(function () {
@@ -869,30 +886,78 @@
 				}
 			}).catch(fail);
 
+			// FM-03: attachment picker — show selected name + allow remove
+			var bcFile = document.getElementById('bck-bc-file');
+			var bcFilePicked = document.getElementById('bck-bc-file-picked');
+			var bcFileName = document.getElementById('bck-bc-file-name');
+			var bcFileErr = document.getElementById('bck-bc-file-error');
+			if (bcFile) {
+				bcFile.addEventListener('change', function () {
+					var f = bcFile.files && bcFile.files[0];
+					if (bcFileErr) { bcFileErr.hidden = true; bcFileErr.textContent = ''; }
+					if (bcFilePicked && bcFileName) {
+						bcFileName.textContent = f ? f.name : '';
+						bcFilePicked.hidden = !f;
+					}
+				});
+				var bcFileRemove = document.getElementById('bck-bc-file-remove');
+				if (bcFileRemove) {
+					bcFileRemove.addEventListener('click', function () {
+						bcFile.value = '';
+						if (bcFilePicked) { bcFilePicked.hidden = true; }
+						if (bcFileErr) { bcFileErr.hidden = true; bcFileErr.textContent = ''; }
+					});
+				}
+			}
+
 			bcForm.addEventListener('submit', function (ev) {
 				ev.preventDefault();
 				var e1 = bcForm.querySelector('.bck-field-error');
 				var fd = new FormData(bcForm);
 				var occ = String(fd.get('occurrence') || '').split(':');
-				var payload = {
-					subject: String(fd.get('subject') || ''),
-					body: String(fd.get('body') || '')
-				};
-				if (occ.length === 2) {
-					payload.target_type = occ[0];
-					payload.target_id = parseInt(occ[1], 10);
+				var file = bcFile && bcFile.files && bcFile.files[0];
+				var call;
+				if (file) {
+					// multipart path — only when a file is actually attached;
+					// JSON callers keep the existing contract byte-for-byte
+					var mfd = new FormData();
+					mfd.append('subject', String(fd.get('subject') || ''));
+					mfd.append('body', String(fd.get('body') || ''));
+					if (occ.length === 2) {
+						mfd.append('target_type', occ[0]);
+						mfd.append('target_id', occ[1]);
+					}
+					mfd.append('attachment', file);
+					call = { method: 'POST', formData: mfd };
+				} else {
+					var payload = {
+						subject: String(fd.get('subject') || ''),
+						body: String(fd.get('body') || '')
+					};
+					if (occ.length === 2) {
+						payload.target_type = occ[0];
+						payload.target_id = parseInt(occ[1], 10);
+					}
+					call = { method: 'POST', json: payload };
 				}
 				var btn = bcForm.querySelector('button[type="submit"]');
 				if (btn) { btn.disabled = true; }
-				BCK.api('/offerings/' + offeringId + '/broadcasts',
-					{ method: 'POST', json: payload }).then(function (d2) {
+				BCK.api('/offerings/' + offeringId + '/broadcasts', call).then(function (d2) {
 						bcForm.reset(); err(e1, '');
+						if (bcFilePicked) { bcFilePicked.hidden = true; }
 						if (btn) { btn.disabled = false; }
 						loadBroadcasts();
 						BCK.toast('success', BCK.tf('Queued for %s recipients.', [String(d2 && d2.recipients || 0)]));
 					}).catch(function (x) {
 						if (btn) { btn.disabled = false; }
-						err(e1, (x && x.message) || BCK.t('Could not send.'));
+						var msg = (x && x.message) || BCK.t('Could not send.');
+						// attachment errors land on the file field, not the summary
+						if (bcFileErr && x && x.fields && x.fields.attachment) {
+							bcFileErr.textContent = x.fields.attachment;
+							bcFileErr.hidden = false;
+						} else {
+							err(e1, msg);
+						}
 					});
 			});
 		}
@@ -1163,6 +1228,195 @@
 		if (editBtn) {
 			editBtn.addEventListener('click', function () {
 				window.location.href = BCK.appBase() + '/offerings/' + offeringId + '/edit';
+			});
+		}
+	}
+}());
+
+(function () {
+	'use strict';
+	/* ---- FM-01: manual booking form ---- */
+	var manualForm = document.getElementById('bck-manual-form');
+	var teacher = document.getElementById('bck-manual-teacher');
+	var teacherDismiss = document.getElementById('bck-manual-teacher-dismiss');
+	if (teacherDismiss && teacher) {
+		teacherDismiss.addEventListener('click', function () { teacher.hidden = true; });
+	}
+	if (manualForm) {
+		var offeringSel = document.getElementById('bck-manual-offering');
+		var targetSel = document.getElementById('bck-manual-target');
+		var seatsIn = document.getElementById('bck-manual-seats');
+		var emailIn = document.getElementById('bck-manual-email');
+		var sendChk = document.getElementById('bck-manual-send');
+		var idemIn = document.getElementById('bck-manual-idem');
+		var amountIn = document.getElementById('bck-manual-amount');
+		var totalOut = document.getElementById('bck-manual-total');
+		var summary = document.getElementById('bck-manual-summary');
+		var doneBox = document.getElementById('bck-manual-done');
+		var invoiceCard = document.getElementById('bck-paymode-invoice');
+		var freeCard = document.getElementById('bck-paymode-free');
+		var submitBtn = document.getElementById('bck-manual-submit');
+		var lastTotal = null;
+
+		function mintIdem() {
+			var b = new Uint8Array(12);
+			(window.crypto || window.msCrypto).getRandomValues(b);
+			var s = '';
+			for (var i = 0; i < b.length; i++) { s += b[i].toString(16).padStart(2, '0'); }
+			return 'a' + s; // 25 chars — matches ^[A-Za-z0-9_-]{8,36}$
+		}
+		if (idemIn && !idemIn.value) { idemIn.value = mintIdem(); }
+
+		function money(cents, cur) {
+			try {
+				return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur || 'EUR' }).format(cents / 100);
+			} catch (e) { return (cur || 'EUR') + ' ' + (cents / 100).toFixed(2); }
+		}
+		function splitTarget() {
+			var v = targetSel ? targetSel.value : '';
+			var m = /^(event|slot|series):(\d+)$/.exec(v || '');
+			return m ? { type: m[1], id: parseInt(m[2], 10) } : null;
+		}
+		function selectedInvoiceAllowed() {
+			var opt = offeringSel && offeringSel.selectedOptions && offeringSel.selectedOptions[0];
+			return !!(opt && opt.getAttribute('data-invoice') === '1');
+		}
+		// only the picked offering's occurrences stay reachable — the
+		// server still 404s any forged cross-offering pair (MOM-01)
+		function filterTargets() {
+			var oid = offeringSel ? offeringSel.value : '';
+			if (!targetSel) { return; }
+			var firstEnabled = null;
+			Array.prototype.forEach.call(targetSel.querySelectorAll('optgroup'), function (g) {
+				var on = oid !== '' && g.getAttribute('data-offering') === oid;
+				g.hidden = !on;
+				Array.prototype.forEach.call(g.querySelectorAll('option'), function (o) {
+					var show = on && o.getAttribute('data-past') !== '1';
+					o.hidden = !show;
+					o.disabled = !show;
+					if (show && firstEnabled === null) { firstEnabled = o; }
+				});
+			});
+			var cur = targetSel.selectedOptions && targetSel.selectedOptions[0];
+			if (!cur || cur.disabled) {
+				targetSel.value = firstEnabled ? firstEnabled.value : '';
+			}
+		}
+		function applyModeVisibility() {
+			var t = lastTotal;
+			if (invoiceCard) { invoiceCard.hidden = !(t !== null && t > 0 && selectedInvoiceAllowed()); }
+			if (freeCard) { freeCard.hidden = !(t === 0); }
+			var checked = manualForm.querySelector('input[name="payment_mode"]:checked');
+			if (checked && checked.closest('label').hidden) {
+				manualForm.querySelector('input[name="payment_mode"][value="paid_manual"]').checked = true;
+			}
+		}
+		function applySendVisibility() {
+			if (!sendChk) { return; }
+			var hasMail = !!(emailIn && emailIn.value.trim() !== '');
+			sendChk.disabled = !hasMail;
+			if (!hasMail) { sendChk.checked = false; }
+		}
+		var quoteTimer = null;
+		function quote() {
+			var t = splitTarget();
+			if (!offeringSel || !offeringSel.value || !t) {
+				lastTotal = null; applyModeVisibility();
+				if (totalOut) { totalOut.textContent = BCK.t('calculated automatically'); }
+				if (amountIn) { amountIn.value = ''; }
+				return;
+			}
+			var seats = parseInt(seatsIn && seatsIn.value, 10) || 0;
+			var url = '/orders/manual-quote?offering_id=' + offeringSel.value
+				+ '&target_type=' + t.type + '&target_id=' + t.id + '&seats=' + seats;
+			BCK.api(url, { method: 'GET' }).then(function (d) {
+				lastTotal = d.totalCents;
+				if (totalOut) { totalOut.textContent = money(d.totalCents, d.currency); }
+				if (amountIn) { amountIn.value = String(d.totalCents); }
+				applyModeVisibility();
+			}).catch(function () {
+				lastTotal = null;
+				if (totalOut) { totalOut.textContent = BCK.t('Total not available for this selection.'); }
+				if (amountIn) { amountIn.value = ''; }
+				applyModeVisibility();
+			});
+		}
+		function quoteSoon() {
+			window.clearTimeout(quoteTimer);
+			quoteTimer = window.setTimeout(quote, 250);
+		}
+		if (offeringSel) { offeringSel.addEventListener('change', function () { filterTargets(); quoteSoon(); }); }
+		if (targetSel) { targetSel.addEventListener('change', quoteSoon); }
+		if (seatsIn) { seatsIn.addEventListener('input', quoteSoon); }
+		if (emailIn) { emailIn.addEventListener('input', applySendVisibility); }
+		filterTargets(); applySendVisibility(); quote();
+
+		manualForm.addEventListener('submit', function (ev) {
+			ev.preventDefault();
+			var t = splitTarget();
+			if (!t || !offeringSel.value) {
+				if (summary) {
+					summary.hidden = false;
+					summary.querySelector('.bck-callout__text').textContent = BCK.t('Pick an offering and a date first.');
+					summary.focus && summary.focus();
+				}
+				return;
+			}
+			if (amountIn && amountIn.value === '') {
+				// no server-echoed total yet — recompute, then resubmit
+				quoteSoon();
+				return;
+			}
+			if (submitBtn) { submitBtn.disabled = true; }
+			BCK.api('/orders/manual', {
+				method: 'POST',
+				json: {
+					offering_id: parseInt(offeringSel.value, 10),
+					target_type: t.type,
+					target_id: t.id,
+					seats: parseInt(seatsIn && seatsIn.value, 10) || 0,
+					buyer_name: (document.getElementById('bck-manual-name') || {}).value || '',
+					buyer_email: emailIn ? emailIn.value : '',
+					buyer_locale: (document.getElementById('bck-manual-locale') || {}).value || '',
+					payment_mode: (manualForm.querySelector('input[name="payment_mode"]:checked') || {}).value || 'paid_manual',
+					amount_confirmed_cents: parseInt(amountIn.value, 10),
+					send_confirmation: !!(sendChk && sendChk.checked && !sendChk.disabled),
+					note: (document.getElementById('bck-manual-note') || {}).value || '',
+					idem_token: idemIn ? idemIn.value : mintIdem()
+				}
+			}).then(function (d) {
+				if (doneBox) {
+					var h = document.getElementById('bck-manual-done-h');
+					h.textContent = BCK.t('Booking %s created.', [d.ref || '']);
+					var open = document.getElementById('bck-manual-open');
+					if (open) { open.href = BCK.appBase() + '/orders/' + d.orderId; }
+					manualForm.closest('.bck-card').hidden = true;
+					doneBox.hidden = false;
+					h.focus();
+				}
+				BCK.toast('success', BCK.t('Booking created.'));
+			}).catch(function (e) {
+				if (summary) {
+					summary.hidden = false;
+					summary.querySelector('.bck-callout__text').textContent =
+						(e && e.message) ? e.message : BCK.t('Please check the highlighted fields.');
+				}
+				BCK.handleError(e); // field errors + focus first invalid
+			}).finally(function () {
+				if (submitBtn) { submitBtn.disabled = false; }
+			});
+		});
+		var again = document.getElementById('bck-manual-again');
+		if (again) {
+			again.addEventListener('click', function () {
+				if (doneBox) { doneBox.hidden = true; }
+				manualForm.closest('.bck-card').hidden = false;
+				manualForm.reset();
+				if (idemIn) { idemIn.value = mintIdem(); }
+				if (amountIn) { amountIn.value = ''; }
+				lastTotal = null;
+				filterTargets(); applySendVisibility(); applyModeVisibility(); quote();
+				if (offeringSel) { offeringSel.focus(); }
 			});
 		}
 	}

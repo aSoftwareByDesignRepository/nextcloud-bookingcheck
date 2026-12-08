@@ -941,6 +941,237 @@ class OrderService
 	}
 
 	/**
+	 * FM-01 — desk entry: a staff member registers a booking on behalf of a
+	 * participant (phone/walk-in/back office). Mirrors the walkup spine:
+	 * idem replay → published check → ownership → prelock → price →
+	 * amount echo → hold → lines → completion → audit. No PSP, no
+	 * promo/voucher, no cart (D-01/D-04).
+	 *
+	 * paymentMode 'paid_manual' | 'invoice_open' | 'free' (closed allowlist).
+	 * Confirmation mail only when $sendConfirmation AND buyer email is set —
+	 * the flag travels into completePaidLocked (D-02/D-05), never a second
+	 * mail code path.
+	 *
+	 * @return array{order:Order, action:string} action: 'created'|'idempotent-replay'
+	 */
+	public function createAdminOrder(
+		int $offeringId,
+		string $targetType,
+		int $targetId,
+		int $seats,
+		string $buyerName,
+		string $buyerEmail,
+		string $buyerLocale,
+		string $paymentMode,
+		int $amountConfirmedCents,
+		bool $sendConfirmation,
+		?string $staffNote,
+		string $idemToken,
+		string $actor,
+	): array {
+		$existing = $this->orders->findByIdemToken($idemToken);
+		if ($existing !== null) {
+			return ['order' => $existing, 'action' => 'idempotent-replay'];
+		}
+		$fields = [];
+		if (!preg_match('/^[A-Za-z0-9_-]{8,36}$/', $idemToken)) {
+			$fields['idem_token'] = 'Invalid idempotency token.';
+		}
+		$buyerName = trim($buyerName);
+		if (mb_strlen($buyerName) < 2 || mb_strlen($buyerName) > 190) {
+			$fields['buyer_name'] = 'Enter the participant\'s name (2–190 characters).';
+		}
+		$buyerEmail = strtolower(trim($buyerEmail));
+		// FM-01/D-02: desk entry may have no email — only the PUBLIC
+		// checkout requires one (ARC-04: never reuse validateBuyer here).
+		if ($buyerEmail !== '' && (!filter_var($buyerEmail, FILTER_VALIDATE_EMAIL)
+			|| mb_strlen($buyerEmail) > 190)) {
+			$fields['buyer_email'] = 'Enter a valid email address, or leave it empty.';
+		}
+		if (!in_array($targetType, ['event', 'slot', 'series'], true)) {
+			$fields['target_type'] = 'Unknown occurrence type.';
+		}
+		if ($seats < 1 || $seats > 50) {
+			$fields['seats'] = 'Enter a number of seats from 1 to 50.';
+		}
+		if (!in_array($paymentMode, ['paid_manual', 'invoice_open', 'free'], true)) {
+			$fields['payment_mode'] = 'Unknown payment mode.';
+		}
+		if ($staffNote !== null && mb_strlen($staffNote) > 2000) {
+			$fields['note'] = 'Note is limited to 2000 characters.';
+		}
+		if ($fields !== []) {
+			throw new ValidationException($fields);
+		}
+
+		$this->db->beginTransaction();
+		try {
+			$offering = $this->offerings->findForUpdate($offeringId);
+			if ($offering === null || $offering->getStatus() !== 'published') {
+				throw new NotFoundException();
+			}
+			$seatLines = [['target_type' => $targetType, 'target_id' => $targetId, 'seats' => $seats]];
+			// foreign target ⇒ uniform 404 (MOM-01) — the mapper's generic
+			// ValidationException is a denial not an oracle, but the spec
+			// contract wants 404, so collapse here, once.
+			try {
+				$this->inventory->assertTargetsOwnedBy($offeringId, $seatLines);
+			} catch (ValidationException) {
+				throw new NotFoundException();
+			}
+			$this->inventory->prelock($seatLines);
+			$priced = $this->pricing->price([
+				'id' => $offeringId,
+				'price_cents' => $offering->getPriceCents(),
+				'currency' => $offering->getCurrency(),
+				'vat_bp' => $offering->getVatBp(),
+				'dyn_bp' => $offering->getDynBp(),
+				'dyn_step_pct' => $offering->getDynStepPct(),
+			], $seatLines);
+			$total = (int)$priced['total'];
+			// Anti-blind-click echo (MOM-02): the client must repeat the
+			// server-computed total; a stale/tampered number dies here.
+			if ($amountConfirmedCents !== $total) {
+				throw new ValidationException(['amount_confirmed_cents' => 'The price changed. Check the total and confirm.']);
+			}
+			if ($paymentMode === 'free' && $total !== 0) {
+				throw new ValidationException(['payment_mode' => 'Free booking is only possible when the total is 0.00.']);
+			}
+			if ($paymentMode === 'invoice_open'
+				&& ($total <= 0 || (int)$offering->getInvoicePay() !== 1)) {
+				throw new ValidationException(['payment_mode' => 'Invoice payment is not available for this offering.']);
+			}
+
+			$now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+			$order = new Order();
+			$ref = null;
+			for ($try = 0; $try < 5; $try++) {
+				$cand = $this->tokens->publicRef('BCK', (int)$now->format('Y'));
+				if ($this->orders->findByRef($cand) === null) {
+					$ref = $cand;
+					break;
+				}
+			}
+			if ($ref === null) {
+				throw new StateConflictException('Could not mint a unique order reference', 'RETRY');
+			}
+			$order->setRef($ref);
+			$order->setOfferingId($offeringId);
+			$order->setBuyerName($buyerName);
+			$order->setBuyerEmail($buyerEmail);
+			$order->setBuyerLocale(Locales::canonicalize($buyerLocale));
+			$order->setAmountCents($total);
+			$order->setCurrency($priced['currency']);
+			$order->setVatBp($priced['vatBp']);
+			$order->setIdemToken($idemToken);
+			[, $manageHash] = $this->tokens->mint();
+			$order->setManageTokenHash($manageHash);
+			$order->setIsTest(0);
+			if ($paymentMode === 'invoice_open') {
+				$order->setPayMethod('invoice');
+				$order->setRemainderCents($total);
+			} else {
+				$order->setPayMethod('manual_admin');
+				$order->setRemainderCents(0);
+			}
+			if ($staffNote !== null && $staffNote !== '') {
+				$order->setStaffNote($staffNote);
+			}
+			$order->setCreatedAt($now);
+			$order->setStatus(self::ST_CREATED);
+			$this->orders->insert($order);
+
+			foreach ($this->sortedSeatHolds($seatLines) as $h) {
+				$this->inventory->hold($h['target_type'], $h['target_id'], $h['seats'], $h['resource_id'] ?? null);
+			}
+			foreach ($priced['lines'] as $l) {
+				$line = new OrderLine();
+				$line->setOrderId((int)$order->getId());
+				$line->setTargetType($l['target_type']);
+				$line->setTargetId($l['target_id']);
+				$line->setLineKind($l['line_kind']);
+				$line->setResourceId($l['resource_id']);
+				$line->setPriceCatId($l['price_cat_id']);
+				$line->setCatName($l['cat_name']);
+				$line->setSeats($l['seats']);
+				$line->setUnitCents($l['unit_cents']);
+				$line->setLineCents($l['line_cents']);
+				$this->lines->insert($line);
+			}
+
+			// Receivable/settled rows mirror the existing branches:
+			// paid_manual = settled (provider manual_admin), invoice_open =
+			// open claim reconciled later via markRemainderReceived (NH-19).
+			if ($paymentMode === 'paid_manual' && $total > 0) {
+				$pay = new \OCA\BookingCheck\Db\Payment();
+				$pay->setOrderId((int)$order->getId());
+				$pay->setProvider('manual_admin');
+				$pay->setStatus('paid');
+				$pay->setAmountCents($total);
+				$pay->setCreatedAt($now);
+				$this->payments->insert($pay);
+			} elseif ($paymentMode === 'invoice_open') {
+				$pay = new \OCA\BookingCheck\Db\Payment();
+				$pay->setOrderId((int)$order->getId());
+				$pay->setProvider('invoice');
+				$pay->setStatus('open');
+				$pay->setAmountCents($total);
+				$pay->setCreatedAt($now);
+				$this->payments->insert($pay);
+			}
+
+			$this->emitOrderEvent('order.created', $order);
+			$this->completePaidLocked($order, $actor, $sendConfirmation);
+			$this->audit->log((int)$order->getId(), $offeringId, $actor, 'order.created.manual',
+				null, $order->getStatus(), ['amount' => $total, 'seats' => $seats, 'mode' => $paymentMode]);
+			$this->db->commit();
+			return ['order' => $order, 'action' => 'created'];
+		} catch (\Throwable $e) {
+			$this->db->rollBack();
+			if ($e instanceof DbException && $e->getReason() === DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				$winner = $this->orders->findByIdemToken($idemToken);
+				if ($winner !== null) {
+					return ['order' => $winner, 'action' => 'idempotent-replay'];
+				}
+			}
+			throw $e;
+		}
+	}
+
+	/**
+	 * Read-only price preview for the manual-booking form — the client
+	 * echoes this total back as amount_confirmed_cents; the write path
+	 * recomputes regardless.
+	 * @return array{totalCents:int,currency:string,invoiceAllowed:bool}
+	 */
+	public function quoteAdminOrder(int $offeringId, string $targetType, int $targetId, int $seats): array
+	{
+		$offering = $this->offerings->find($offeringId);
+		if ($offering === null || $offering->getStatus() !== 'published') {
+			throw new NotFoundException();
+		}
+		$seatLines = [['target_type' => $targetType, 'target_id' => $targetId, 'seats' => $seats]];
+		try {
+			$this->inventory->assertTargetsOwnedBy($offeringId, $seatLines);
+		} catch (ValidationException) {
+			throw new NotFoundException();
+		}
+		$priced = $this->pricing->price([
+			'id' => $offeringId,
+			'price_cents' => $offering->getPriceCents(),
+			'currency' => $offering->getCurrency(),
+			'vat_bp' => $offering->getVatBp(),
+			'dyn_bp' => $offering->getDynBp(),
+			'dyn_step_pct' => $offering->getDynStepPct(),
+		], $seatLines);
+		return [
+			'totalCents' => (int)$priced['total'],
+			'currency' => (string)$priced['currency'],
+			'invoiceAllowed' => (int)$offering->getInvoicePay() === 1,
+		];
+	}
+
+	/**
 	 * Companion write API — create a minimal published event offering +
 	 * its single occurrence in one transaction.
 	 * @return array{0:int,1:int} [offeringId, eventId]
@@ -1329,7 +1560,7 @@ class OrderService
 	/** pending_payment|approved → paid path: consume holds, invoice, tickets.
 	 * Returns the fresh manage-link plaintext — the confirmation mail carries
 	 * it, and the zero-total checkout response echoes it to the buyer. */
-	private function completePaidLocked(Order $order, string $actor): string
+	private function completePaidLocked(Order $order, string $actor, bool $queueConfirmation = true): string
 	{
 		$seatLines = [];
 		$targets = [];
@@ -1384,7 +1615,7 @@ class OrderService
 			$wasApproved ? self::ST_APPROVED : self::ST_PENDING_PAYMENT, self::ST_PAID);
 		$this->emitOrderEvent('order.paid', $order,
 			$wasApproved ? self::ST_APPROVED : self::ST_PENDING_PAYMENT);
-		if ($order->getBuyerEmail() !== '') {
+		if ($queueConfirmation && $order->getBuyerEmail() !== '') {
 			$this->email->queue('order_confirmed', $order->getBuyerEmail(), $order->getBuyerLocale(),
 				['order_ref' => $order->getRef(), 'manage_url' => $manageUrl]);
 		}

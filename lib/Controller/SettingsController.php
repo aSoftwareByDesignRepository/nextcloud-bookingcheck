@@ -328,6 +328,23 @@ class SettingsController extends Controller
 			} catch (\InvalidArgumentException $e) {
 				throw new ValidationException([$k => $e->getMessage()]);
 			}
+			if ($k === 'license_key') {
+				// Keys copied from mail/clients often carry line breaks or spaces.
+				$v = \OCA\BookingCheck\License\Bck2Codec::normalizeWireKey($v);
+				if ($v !== '') {
+					$err = \OCA\BookingCheck\License\Bck2Codec::classifyError($v);
+					if ($err !== '') {
+						// Never persist a broken key — a stored invalid key looks "saved"
+						// but keeps Pro locked and produces a confusing signature warning.
+						$message = match ($err) {
+							\OCA\BookingCheck\License\Bck2Codec::ERROR_INVALID_FORMAT => 'The license key format is invalid. Please paste the complete key as a single line.',
+							\OCA\BookingCheck\License\Bck2Codec::ERROR_INVALID_SIGNATURE => 'The license key signature could not be verified. Please check that you copied the complete, unchanged key.',
+							default => 'The license key is invalid. Please paste the complete, unchanged key.',
+						};
+						throw new ValidationException(['license_key' => $message]);
+					}
+				}
+			}
 			$this->settings->set($k, $v);
 		}
 		$result = ['saved' => true];
@@ -335,7 +352,7 @@ class SettingsController extends Controller
 			$result['psp_ok'] = $this->psp->forCheckout()->testConnection();
 		}
 		if ($section === 'general' && array_key_exists('license_key', $in)) {
-			// echo the LIVE verdict back — a typoed key must surface at save
+			// echo the LIVE verdict back — a valid saved key must report its real state
 			$result['license'] = $this->license->status();
 		}
 		return $this->ok($result);

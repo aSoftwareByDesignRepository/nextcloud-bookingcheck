@@ -28,6 +28,7 @@ class EmailQueueJob extends TimedJob
 		private readonly IMailer $mailer,
 		private readonly LoggerInterface $logger,
 		private readonly ILockingProvider $locking,
+		private readonly \OCA\BookingCheck\Service\BroadcastAttachmentService $attachments,
 	) {
 		parent::__construct($time);
 		$this->setInterval(60);
@@ -79,6 +80,22 @@ class EmailQueueJob extends TimedJob
 				$message->setTo([$mail->getToEmail() => '']);
 				$message->setSubject($subject);
 				$message->setPlainBody($body);
+				// FM-03: broadcast attachment — bytes from private appdata,
+				// never a public path; a TTL-purged ref degrades to a
+				// plain mail rather than dead-lettering the send.
+				$att = $payload['attachment'] ?? null;
+				if (is_array($att) && is_string($att['ref'] ?? null)) {
+					$stored = $this->attachments->read($att['ref']);
+					if ($stored !== null) {
+						$message->attach($this->mailer->createAttachment(
+							$stored['bytes'],
+							(string)($att['name'] ?? 'attachment'),
+							(string)($att['mime'] ?? 'application/octet-stream')));
+					} else {
+						$this->logger->warning('bookingcheck: broadcast attachment ref already purged — sending without it',
+							['ref' => $att['ref']]);
+					}
+				}
 				$this->mailer->send($message);
 				$this->outbox->markSent($id, $epoch);
 			} catch (\Throwable $e) {

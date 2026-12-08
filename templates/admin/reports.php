@@ -51,6 +51,7 @@ $abuse = $_['abuseReports'] ?? [];
 				<li class="bck-list-cards__item">
 					<span><?php p((string)$of['title']); ?></span>
 					<span class="bck-btn-row">
+						<a class="bck-btn bck-btn--secondary" href="<?php p($url->linkToRoute('bookingcheck.report.rosterCsv', ['offeringId' => (int)$of['id']])); ?>"><?php p($l->t('Roster CSV')); ?></a>
 						<a class="bck-btn bck-btn--secondary" href="<?php p($url->linkToRoute('bookingcheck.report.exportZip', ['offeringId' => (int)$of['id']])); ?>"><?php p($l->t('ZIP')); ?></a>
 						<a class="bck-btn bck-btn--secondary" href="<?php p($url->linkToRoute('bookingcheck.report.downloadStats', ['offeringId' => (int)$of['id']])); ?>"><?php p($l->t('Download stats')); ?></a>
 					</span>
