@@ -311,7 +311,7 @@ class OrderController extends Controller
 			'buyerLocale' => (string)($b['buyerLocale'] ?? ''),
 			'source' => (string)($b['source'] ?? 'bookingcheck'),
 		], $buyers);
-		return $this->ok(['buyers' => array_values($out)]);
+		return $this->ok(['buyers' => $out]);
 	}
 
 	/** FM-01 — price preview for the manual form (read-only). */

@@ -259,6 +259,7 @@ OC.L10N.register(
 	"Company" : "Firma",
 	"Company (optional)" : "Firma (optional)",
 	"Company name" : "Firmenname",
+	"Company name is too long (max 190 characters)." : "Der Firmenname ist zu lang (maximal 190 Zeichen).",
 	"Config changes" : "Einstellungsänderungen",
 	"Confirm" : "Bestätigen",
 	"Confirm booking" : "Buchung bestätigen",
@@ -1281,7 +1282,6 @@ OC.L10N.register(
 	"ZIP" : "PLZ",
 	"— none —" : "— keine —",
 	"…applied per %% filled" : "…pro Prozent Füllung angewendet",
-	"← Back to your bookings" : "← Zurück zu Ihren Buchungen",
-	"Der Firmenname ist zu lang (maximal 190 Zeichen)." : "Der Firmenname ist zu lang (maximal 190 Zeichen)."
+	"← Back to your bookings" : "← Zurück zu Ihren Buchungen"
 	}
 );

@@ -22,7 +22,6 @@ use Psr\Log\LoggerInterface;
 class BuyerLookupService
 {
 	private const MIN_QUERY_LENGTH = 2;
-	private const DEFAULT_LIMIT = 10;
 	private const MAX_LIMIT = 20;
 	private const CC_LIMIT = 10;
 
