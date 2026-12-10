@@ -6,6 +6,8 @@ $_['pageActions'] = [[
 	'label' => $l->t('Edit'), 'primary' => false, 'icon' => 'edit', 'id' => 'bck-edit-offering',
 ]];
 \OCA\BookingCheck\Support\Chrome::apply($_, 'offerings');
+\OCP\Util::addStyle('bookingcheck', 'common/file-drop');
+\OCP\Util::addScript('bookingcheck', 'common/file-drop');
 include __DIR__ . '/../common/page-start.php';
 $oid = (int)($_['offeringId'] ?? 0);
 ?>
@@ -276,8 +278,12 @@ $oid = (int)($_['offeringId'] ?? 0);
 					<input class="bck-input" id="bck-mat-title" name="title" type="text" maxlength="190" required>
 				</div>
 				<div class="bck-field">
-					<label class="bck-label" for="bck-mat-file"><?php p($l->t('File')); ?></label>
-					<input class="bck-input" id="bck-mat-file" name="file" type="file" required>
+					<label class="bck-label" id="bck-mat-file-label" for="bck-mat-file"><?php p($l->t('File')); ?></label>
+					<span class="bck-file-pick" data-file-drop data-file-drop-input="bck-mat-file">
+						<button type="button" class="bck-btn bck-btn--secondary" data-file-drop-trigger aria-labelledby="bck-mat-file-label"><?php p($l->t('Choose file')); ?></button>
+						<span class="bck-file-pick__name" data-file-drop-name role="status" aria-live="polite"><?php p($l->t('No file chosen')); ?></span>
+					</span>
+					<input class="bck-visually-hidden" id="bck-mat-file" name="file" type="file" required tabindex="-1">
 				</div>
 				<p class="bck-field-error" role="alert" hidden></p>
 				<button type="submit" class="bck-btn bck-btn--secondary"><?php p($l->t('Upload')); ?></button>
@@ -325,9 +331,12 @@ $oid = (int)($_['offeringId'] ?? 0);
 					</select>
 				</div>
 				<div class="bck-field">
-					<label class="bck-label" for="bck-bc-file"><?php p($l->t('Attachment (optional, PDF/JPG/PNG, max 5 MB)')); ?></label>
-					<input class="bck-input" id="bck-bc-file" name="attachment" type="file"
-						accept=".pdf,.jpg,.jpeg,.png" aria-describedby="bck-bc-file-hint">
+					<label class="bck-label" id="bck-bc-file-label" for="bck-bc-file"><?php p($l->t('Attachment (optional, PDF/JPG/PNG, max 5 MB)')); ?></label>
+					<span class="bck-file-pick" data-file-drop data-file-drop-input="bck-bc-file">
+						<button type="button" class="bck-btn bck-btn--secondary" data-file-drop-trigger aria-labelledby="bck-bc-file-label" aria-describedby="bck-bc-file-hint"><?php p($l->t('Choose file')); ?></button>
+					</span>
+					<input class="bck-visually-hidden" id="bck-bc-file" name="attachment" type="file"
+						accept=".pdf,.jpg,.jpeg,.png" aria-describedby="bck-bc-file-hint" tabindex="-1">
 					<p class="bck-field__hint" id="bck-bc-file-hint"><?php p($l->t('You are sending this file to all paid buyers.')); ?></p>
 					<p class="bck-field__hint" id="bck-bc-file-picked" hidden>
 						<span id="bck-bc-file-name"></span>

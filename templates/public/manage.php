@@ -1,6 +1,8 @@
 <?php
 /** Manage link — order at a glance + the legal actions for its state. */
 \OCA\BookingCheck\Support\AssetRegistrar::registerPublic('public');
+\OCP\Util::addStyle('bookingcheck', 'common/file-drop');
+\OCP\Util::addScript('bookingcheck', 'common/file-drop');
 $order = $_['order'] ?? [];
 $lines = $_['lines'] ?? [];
 $actions = $_['actions'] ?? [];
@@ -177,8 +179,12 @@ $token = (string)($_['token'] ?? '');
 				<input type="hidden" name="line_id" value="<?php p((int)($seatLines[0]['id'] ?? 0)); ?>">
 				<?php endif; ?>
 				<div class="bck-field">
-					<label class="bck-label" for="bck-up-file"><?php p($l->t('File')); ?></label>
-					<input class="bck-input" id="bck-up-file" name="file" type="file" required>
+					<label class="bck-label" id="bck-up-file-label" for="bck-up-file"><?php p($l->t('File')); ?></label>
+					<span class="bck-file-pick" data-file-drop data-file-drop-input="bck-up-file">
+						<button type="button" class="bck-btn bck-btn--secondary" data-file-drop-trigger aria-labelledby="bck-up-file-label"><?php p($l->t('Choose file')); ?></button>
+						<span class="bck-file-pick__name" data-file-drop-name role="status" aria-live="polite"><?php p($l->t('No file chosen')); ?></span>
+					</span>
+					<input class="bck-visually-hidden" id="bck-up-file" name="file" type="file" required tabindex="-1">
 				</div>
 				<p class="bck-field-error" role="alert" hidden></p>
 				<button type="submit" class="bck-btn bck-btn--primary"><?php p($l->t('Share file')); ?></button>
