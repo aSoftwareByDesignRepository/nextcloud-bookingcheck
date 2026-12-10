@@ -24,6 +24,7 @@ use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\BookingCheck\Repair\VerifyDeployedTree;
 
 // Bundled splitbrain/phpQRCode lives under lib/Vendor. Nextcloud only autoloads
 // OCA\* classes, so map the vendored prefix here (same pattern as tourcheck).
@@ -49,6 +50,9 @@ class Application extends App implements IBootstrap
 
 	public function register(IRegistrationContext $context): void
 	{
+		$context->registerService(VerifyDeployedTree::class, function ($c): VerifyDeployedTree {
+			return new VerifyDeployedTree();
+		});
 		// ---------------------------------------------------------------
 		// Repair steps — EVERY info.xml <step> FQCN is registered here with
 		// all required constructor args (nextcloud-repair-step-di skill).

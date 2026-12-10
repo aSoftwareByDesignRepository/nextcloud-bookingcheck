@@ -938,19 +938,38 @@ body.bck-license-modal-open { overflow: hidden; }
 	.bck-license-seats-table td {
 		border-bottom: none;
 		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: var(--bck-space-3, 0.75rem);
+		flex-direction: column;
+		justify-content: flex-start;
+		align-items: stretch;
+		gap: var(--bck-space-1, 0.25rem);
 	}
 
 	.bck-license-seats-table td::before {
 		content: attr(data-label);
+		display: block;
+		flex: 0 0 auto;
+		max-width: 100%;
 		font-weight: 600;
 		font-size: var(--bck-fs-xs, 0.8125rem);
 		color: var(--bck-muted, var(--color-text-maxcontrast));
+		text-align: start;
+		overflow-wrap: break-word;
 	}
 
-	.bck-license-seats-table td.actions-cell { text-align: start; }
+	.bck-license-seats-table td > * {
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	.bck-license-seats-table td.actions-cell {
+		text-align: start;
+		white-space: normal;
+	}
+
+	.bck-license-seats-table td.actions-cell .bck-license-table-actions {
+		flex-wrap: wrap;
+		justify-content: flex-start;
+	}
 }
 
 @media (forced-colors: active) {

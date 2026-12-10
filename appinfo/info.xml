@@ -501,6 +501,7 @@ BookingCheck превращает Nextcloud в систему продажи б�
 	</background-jobs>
 	<repair-steps>
 		<pre-migration>
+			<step>OCA\BookingCheck\Repair\VerifyDeployedTree</step>
 			<step>OCA\BookingCheck\Repair\BackupBeforeUpdate</step>
 		</pre-migration>
 		<post-migration>
