@@ -68,7 +68,9 @@ class PortalController extends Controller
 	#[NoCSRFRequired]
 	public function request(): PublicTemplateResponse
 	{
-		return new PublicTemplateResponse($this->appName, 'public/portal-request', []);
+		return new PublicTemplateResponse($this->appName, 'public/portal-request', [
+			'brandName' => trim($this->settings->get('seller_name')),
+		]);
 	}
 
 	/**
@@ -137,12 +139,15 @@ class PortalController extends Controller
 	{
 		$email = $this->portalEmail();
 		if ($email === null) {
-			return new PublicTemplateResponse($this->appName, 'public/portal-request', []);
+			return new PublicTemplateResponse($this->appName, 'public/portal-request', [
+				'brandName' => trim($this->settings->get('seller_name')),
+			]);
 		}
 		return new PublicTemplateResponse($this->appName, 'public/portal-home', [
 			'orders' => $this->entitlement->entitledOrders($email),
 			'materials' => $this->entitlement->entitledMaterials($email),
 			'email' => $email,
+			'brandName' => trim($this->settings->get('seller_name')),
 		]);
 	}
 
@@ -185,6 +190,7 @@ class PortalController extends Controller
 			$this->entitlement->entitledMaterials($email),
 			fn ($m) => (int)$m['offering_id'] === (int)$order->getOfferingId()));
 		return new PublicTemplateResponse($this->appName, 'public/portal-order', [
+			'brandName' => trim($this->settings->get('seller_name')),
 			'ref' => $order->getRef(),
 			'title' => $offering?->getTitle() ?? '',
 			'status' => $order->getStatus(),

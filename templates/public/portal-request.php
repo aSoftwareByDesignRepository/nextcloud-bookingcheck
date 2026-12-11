@@ -5,6 +5,8 @@
 <div class="bck-pub bck-pub--narrow">
 	<div class="bck-card">
 		<div class="bck-card__body">
+			<?php $brandName = trim((string)($_['brandName'] ?? '')); ?>
+			<?php if ($brandName !== ''): ?><p class="bck-muted bck-fs-sm"><?php p($brandName); ?></p><?php endif; ?>
 			<h1 class="bck-pub__title"><?php p($l->t('Your bookings')); ?></h1>
 			<p class="bck-pub__lead"><?php p($l->t('Enter the email you booked with — we send you a sign-in link.')); ?></p>
 

@@ -7,6 +7,8 @@ $url = \OCP\Server::get(\OCP\IURLGenerator::class);
 ?>
 <div class="bck-pub">
 	<header class="bck-pub__head">
+		<?php $brandName = trim((string)($_['brandName'] ?? '')); ?>
+		<?php if ($brandName !== ''): ?><p class="bck-muted bck-fs-sm"><?php p($brandName); ?></p><?php endif; ?>
 		<h1 class="bck-pub__title"><?php p($l->t('Your bookings')); ?></h1>
 		<p class="bck-pub__lead"><?php p((string)$_['email']); ?></p>
 	</header>

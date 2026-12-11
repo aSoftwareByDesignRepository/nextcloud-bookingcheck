@@ -100,7 +100,9 @@ class Application extends App implements IBootstrap
 				$c->get(\Psr\Log\LoggerInterface::class),
 			);
 		});
-		$context->registerService(\OCA\BookingCheck\ConfigTransfer\TransferPendingStore::class, fn ($c) => new \OCA\BookingCheck\ConfigTransfer\TransferPendingStore($c->get(\OCP\Files\IRootFolder::class), $c->get(\OCP\IConfig::class), 'bookingcheck'));
+		$context->registerService(\OCA\BookingCheck\ConfigTransfer\TransferPendingStore::class, fn ($c) => new \OCA\BookingCheck\ConfigTransfer\TransferPendingStore($c->get(\OCP\Files\IRootFolder::class), $c->get(\OCP\IConfig::class), 'bookingcheck',
+			$c->get(\Psr\Log\LoggerInterface::class),
+		));
 		$context->registerService(\OCA\BookingCheck\ConfigTransfer\TransferReceiptStore::class, fn ($c) => new \OCA\BookingCheck\ConfigTransfer\TransferReceiptStore($c->get(\OCP\IConfig::class), 'bookingcheck'));
 		$context->registerService(\OCA\BookingCheck\ConfigTransfer\TransferService::class, function ($c): \OCA\BookingCheck\ConfigTransfer\TransferService {
 			return new \OCA\BookingCheck\ConfigTransfer\TransferService(

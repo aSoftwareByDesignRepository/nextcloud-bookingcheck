@@ -15,6 +15,8 @@ $fmt = static function (int $cents) use ($currency): string {
 };
 ?>
 <div class="bck-pub bck-pub--narrow">
+	<?php $brandName = trim((string)($_['brandName'] ?? '')); ?>
+	<?php if ($brandName !== ''): ?><p class="bck-muted bck-fs-sm"><?php p($brandName); ?></p><?php endif; ?>
 	<h1 class="bck-pub__title"><?php p((string)$o['title']); ?></h1>
 	<p class="bck-pub__lead"><?php p($_['approvalRequired']
 		? $l->t('Send your request — we confirm by email.')

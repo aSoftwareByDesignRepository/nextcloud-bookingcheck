@@ -15,6 +15,9 @@ $occ = $_['occurrences'] ?? [];
 		</ol>
 	</nav>
 
+	<?php $brandName = trim((string)($_['brandName'] ?? '')); ?>
+	<?php if ($brandName !== ''): ?><p class="bck-muted bck-fs-sm"><?php p($brandName); ?></p><?php endif; ?>
+
 	<article class="bck-card bck-card--offer">
 		<div class="bck-card__header">
 			<div class="bck-card__header-text">

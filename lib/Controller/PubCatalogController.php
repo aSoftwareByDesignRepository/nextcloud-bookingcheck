@@ -11,6 +11,7 @@ namespace OCA\BookingCheck\Controller;
 
 use OCA\BookingCheck\Db\OfferingMapper;
 use OCA\BookingCheck\Service\CatalogService;
+use OCA\BookingCheck\Service\SettingsService;
 use OCA\BookingCheck\Support\Locales;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -32,6 +33,10 @@ class PubCatalogController extends Controller
 		private readonly OfferingMapper $offerings,
 		private readonly CatalogService $catalog,
 		private readonly IL10NFactory $l10nFactory,
+		// Required (no default): the public brand line (whitelabel Tier-1,
+		// suite/whitelabel-2026-11-05 MH-01) must come from the container —
+		// an optional param here could be silently omitted by a factory.
+		private readonly SettingsService $settings,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -55,6 +60,7 @@ class PubCatalogController extends Controller
 		}
 		return new PublicTemplateResponse($this->appName, 'public/catalog', [
 			'offerings' => $catalog,
+			'brandName' => trim($this->settings->get('seller_name')),
 		]);
 	}
 
@@ -85,6 +91,7 @@ class PubCatalogController extends Controller
 			'addons' => $this->catalog->addonsFor($o),
 			'approvalRequired' => (int)$o->getApprovalRequired() === 1,
 			'tosText' => $o->getTosText(),
+			'brandName' => trim($this->settings->get('seller_name')),
 		]);
 	}
 

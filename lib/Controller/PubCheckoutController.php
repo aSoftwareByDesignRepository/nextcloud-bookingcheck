@@ -83,6 +83,7 @@ class PubCheckoutController extends Controller
 			'priceCats' => $isPass ? [] : $this->catalog->priceCatsFor($o),
 			'addons' => $isPass ? [] : $this->catalog->addonsFor($o),
 			'approvalRequired' => !$isPass && (int)$o->getApprovalRequired() === 1,
+			'brandName' => trim($this->settings->get('seller_name')),
 			'isPass' => $isPass,
 			'invoicePay' => (int)$o->getInvoicePay() === 1,
 			'depositBp' => (int)$o->getDepositBp(),

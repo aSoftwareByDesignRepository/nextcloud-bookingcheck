@@ -13,6 +13,7 @@ use OCA\BookingCheck\Controller\PubCatalogController;
 use OCA\BookingCheck\Db\Offering;
 use OCA\BookingCheck\Db\OfferingMapper;
 use OCA\BookingCheck\Service\CatalogService;
+use OCA\BookingCheck\Service\SettingsService;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\L10N\IFactory as IL10NFactory;
@@ -59,8 +60,27 @@ final class PubCatalogJsonTest extends TestCase
 
 	private function ctrl(): PubCatalogController
 	{
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('get')->willReturnCallback(
+			static fn (string $k, ?string $d = null): string => $k === 'seller_name' ? 'Acme Kanzlei' : ($d ?? ''));
 		return new PubCatalogController('bookingcheck', $this->request,
-			$this->offerings, $this->catalog, $this->l10nFactory);
+			$this->offerings, $this->catalog, $this->l10nFactory, $settings);
+	}
+
+	/** Whitelabel Tier-1 (suite/whitelabel-2026-11-05 MH-01): the public pages
+	 *  carry the seller brand from settings — never a vendor/product name. */
+	public function testIndexPassesSellerBrandName(): void
+	{
+		$this->offerings->method('findPublished')->willReturn([$this->offering()]);
+		$resp = $this->ctrl()->index();
+		self::assertSame('Acme Kanzlei', $resp->getParams()['brandName'] ?? null);
+	}
+
+	public function testOfferingPassesSellerBrandName(): void
+	{
+		$this->offerings->method('findBySlug')->with('yoga')->willReturn($this->offering());
+		$resp = $this->ctrl()->offering('yoga');
+		self::assertSame('Acme Kanzlei', $resp->getParams()['brandName'] ?? null);
 	}
 
 	private function offering(array $over = []): Offering
