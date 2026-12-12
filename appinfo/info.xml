@@ -6,8 +6,8 @@
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
 	<id>bookingcheck</id>
 	<name>BookingCheck</name>
-<summary>Sell seats, courses, timeslots and tickets: guest checkout, real payments, invoicing</summary>
-	<summary lang="de">Plätze, Kurse, Zeitfenster und Tickets verkaufen: Gäste-Checkout, echte Zahlungen, Rechnungsstellung</summary>
+<summary>Sell seats, courses, timeslots and tickets in your Nextcloud with guest checkout, real payments and invoicing</summary>
+	<summary lang="de">Verkaufen Sie Plätze, Kurse, Zeitfenster und Tickets direkt in Ihrer Nextcloud – mit Gäste-Checkout, echten Zahlungen und Rechnungsstellung</summary>
 	<summary lang="fr">Vendez places, cours, créneaux et billets: paiement invité, vrais paiements, facturation</summary>
 	<summary lang="es">Vende plazas, cursos, franjas y entradas: pago de invitado, pagos reales, facturación</summary>
 	<summary lang="it">Vendi posti, corsi, fasce orarie e biglietti: checkout ospite, pagamenti reali, fatturazione</summary>
@@ -23,13 +23,13 @@
 	<summary lang="zh-hans">销售座位、课程、时段和门票：游客结账、真实支付、开具发票</summary>
 	<summary lang="zh-hant">銷售座位、課程、時段和門票：遊客結賬、真實支付、開具發票</summary>
 	<description><![CDATA[
-# Your capacity. Your checkout. Your data.
+# Sell bookable capacity with checkout and payments on your own server
 
-BookingCheck turns Nextcloud into a bookable-capacity commerce system: one-off events, recurring course series and bookable timeslots with atomic seat reservation, guest checkout (no account needed), Mollie/Stripe payments, gapless invoicing with credit notes, QR tickets, and an email-OTP participant portal.
+Use BookingCheck to sell one-off events, recurring course series and bookable timeslots from your Nextcloud, with atomic seat reservation, guest checkout (no account needed), Mollie/Stripe payments, gapless invoicing with credit notes, QR tickets, and an email-OTP participant portal.
 
-Your customers' data stays on your server. No per-ticket commission, no third-party attendee database.
+Keep your customers' data on your server, with no per-ticket commission and no third-party attendee database.
 
-**Free web app** (AGPL-3.0-or-later). The official Android companions (Manager &amp; Scan) are licensed add-ons (seats).
+Use the web app free of charge — no licence fee (AGPL-3.0-or-later). The official Android companions (Manager &amp; Scan) are licensed add-ons (seats).
 
 ## Why organizers install it
 
@@ -54,24 +54,23 @@ We improve this app with real-world use. Bug reports, rough edges, and ideas hel
 
 ## Requirements
 
-- Nextcloud 32–35 · PHP 8.2–8.5 · MySQL or PostgreSQL
-	]]></description>
+- Nextcloud 32–35 · PHP 8.2–8.5 · MySQL or PostgreSQL]]></description>
 	<description lang="de"><![CDATA[
-# Ihre Kapazität. Ihr Checkout. Ihre Daten.
+# Verkaufen Sie Ihre Kapazität mit eigenem Checkout – Ihre Daten bleiben auf Ihrem Server.
 
 BookingCheck macht Nextcloud zum Verkaufssystem für buchbare Kapazität: einmalige Events, wiederkehrende Kursreihen und buchbare Zeitfenster mit atomarer Platzreservierung, Gäste-Checkout (ohne Konto), Mollie-/Stripe-Zahlung, lückenloser Rechnungsstellung mit Storno, QR-Tickets und einem Teilnehmer-Portal per E-Mail-Code.
 
 Kundendaten bleiben auf Ihrem Server. Keine Ticketprovision, keine fremde Teilnehmerdatenbank.
 
-**Kostenlose Web-App** (AGPL-3.0-or-later). Die offiziellen Android-Begleiter (Manager &amp; Scan) sind lizenzierte Zusätze (Sitzplätze).
+**Kostenlose Web-App** (AGPL-3.0-or-later). Die offiziellen ergänzenden Android-Mobile-Apps (Manager &amp; Scan) werden über Sitzplatz-Lizenzen freigeschaltet.
 
 ## Warum Veranstalter es einsetzen
 
-- **Alles Sitzplatzförmige verkaufen**: Einzelevents, Kursreihen, Zeitfenster; Kapazität mit atomarer Reservierung, nie überverkauft
+- **Verkaufen Sie alles mit fester Platzkapazität**: Einzelevents, Kursreihen und Zeitfenster; atomare Reservierung, damit nichts überverkauft wird
 - **Gäste-Checkout, der konvertiert**: Käufer buchen ohne Nextcloud-Konto; E-Mail-Code-Portal zur eigenen Bestellung
 - **Echte Zahlungen**: Mollie und Stripe mit webhook-bestätigtem Status, Erstattungen, Gutscheine und Promo-Codes
 - **Bücher, die stimmen**: lückenlose Rechnungsnummern mit Storno, E-Rechnungs-Ausgabe und DATEV-kompatibler Export
-- **Veranstaltungstag abgedeckt**: QR-Tickets, Wallet-Pässe, Check-in-Scan, Roster und Walk-up-Verkauf per Begleit-App
+- **Decken Sie den Veranstaltungstag ab**: QR-Tickets, Wallet-Pässe, Check-in-Scan, Teilnehmerliste und Verkauf vor Ort über die ergänzenden Mobile-Apps
 - **Nachfrage auffangen**: Warteliste mit automatischem Platzangebot, Bewertungen, Einbettungs-Widget, ICS-Feeds
 - **Suite-nativ**: ausgehende Webhooks, CRM-Sync, Broadcast-Mails, Konfig-Transfer zwischen Test und Prod
 
