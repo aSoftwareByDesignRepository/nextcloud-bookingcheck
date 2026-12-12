@@ -15,7 +15,7 @@
 	<summary lang="pt">Vendam lugares, cursos, horários e bilhetes no vosso Nextcloud com checkout de convidado, pagamentos reais e faturação.</summary>
 	<summary lang="pt-br">Venda lugares, cursos, horários e ingressos: checkout de convidado, pagamentos reais, faturação</summary>
 	<summary lang="da">Sælg pladser, kurser, tidsintervaller og billetter: gæste-checkout, rigtige betalinger, fakturering</summary>
-	<summary lang="sv">Sälj platser, kurser, tidsluckor och biljetter: gästkassa, riktiga betalningar, fakturering</summary>
+	<summary lang="sv">Sälj platser, kurser, tidsluckor och biljetter i er Nextcloud med gästkassa, verkliga betalningar och fakturering.</summary>
 	<summary lang="nb">Selg plasser, kurs, tidspunkt og billetter: gjestekasse, ekte betalinger, fakturering</summary>
 	<summary lang="pl">Proszę sprzedawać miejsca, kursy, przedziały czasowe i bilety w Państwa Nextcloud dzięki finalizacji zakupu przez gości, rzeczywistym płatnościom i fakturowaniu.</summary>
 	<summary lang="tr">Koltuk, kurs, zaman aralığı ve bilet satın: misafir ödemesi, gerçek ödemeler, faturalama</summary>
@@ -294,34 +294,34 @@ Vi forbedrer denne app med brug i praksis. Fejlrapporter, friktioner og idéer h
 - Nextcloud 32–35 · PHP 8.2–8.5 · MySQL eller PostgreSQL
 	]]></description>
 	<description lang="sv"><![CDATA[
-# Din kapacitet. Din kassa. Din data.
+# Sälj bokningsbar kapacitet med kassa och betalningar på er egen server
 
-BookingCheck förvandlar Nextcloud till ett handelssystem för bokningsbar kapacitet: engångsevent, återkommande kursserier och bokningsbara tidsluckor med atomisk platsreservation, gästkassa (inget konto behövs), Mollie-/Stripe-betalningar, luckfri fakturering med kreditnotor, QR-biljetter och en deltagarportal per e-postkod.
+Använd BookingCheck för att sälja engångsevenemang, återkommande kursserier och bokningsbara tidsluckor från er Nextcloud, med atomisk platsreservation, gästkassa (inget konto behövs), betalningar via Mollie/Stripe, luckfri fakturering med kreditnotor, QR-biljetter och en deltagarportal med e-postkod (OTP).
 
-Dina kunders data stannar på din server. Ingen provision per biljett, ingen deltagardatabas hos tredje part.
+Bevara era kunders data på er server, utan provision per biljett och utan deltagardatabas hos tredje part.
 
-**Gratis webbapp** (AGPL-3.0-or-later). De officiella Android-kompanjonerna (Manager &amp; Scan) är licensierade tillägg (platser).
+Använd webbappen gratis — ingen licensavgift (AGPL-3.0-or-later). De officiella kompletterande Android-apparna (Manager &amp; Scan) är licensierade tillägg (platser).
 
 ## Därför installerar arrangörer den
 
-- **Sälj allt med en sittplats**: engångsevent, kursserier, tidsluckor; kapacitet med atomisk reservation, aldrig översåld
-- **Gästkassa som konverterar**: köpare bokar utan Nextcloud-konto; e-postkodsportal för att hantera sin order
-- **Riktiga betalningar**: Mollie och Stripe med webhook-bekräftad status, återbetalningar, värdekuponger och kampanjkoder
-- **Böcker som stänger**: luckfri fakturanumrering med kreditnotor, e-faktura-output och DATEV-kompatibel export
-- **Eventdagen täckt**: QR-biljetter, wallet-pass, check-in-skanning, roster och walk-up-försäljning via kompanjonapparna
-- **Fånga efterfrågan**: väntelista med automatiska platserbjudanden, recensioner, inbäddningswidget för din egen sajt, ICS-flöden
-- **Suitenativ**: utgående webhooks, CRM-sync, broadcast-mejl, konfigtransfer mellan test och prod
+- **Sälj allt som har en platsform**: engångsevenemang, återkommande kursserier, bokningsbara tidsluckor; kapacitet med atomisk reservation, aldrig översåld
+- **Gästkassa som omvandlar**: köpare bokar utan ett Nextcloud-konto; portal med e-postkod för att hantera beställningen efteråt
+- **Verkliga betalningar**: Mollie och Stripe med webhook-bekräftat tillstånd, återbetalningar, värdekuponger och kampanjkoder
+- **Böcker som stänger**: luckfri fakturanumrering med kreditnotor, e-fakturaoutput och DATEV-kompatibel export
+- **Evenemangsdagen täckt**: QR-biljetter, wallet-pass, incheckningsskanning, närvarolista och försäljning på plats via de kompletterande apparna
+- **Fånga efterfrågan**: väntelista med automatiska platserbjudanden, recensioner, inbäddningswidget för er egen webbplats, ICS-flöden
+- **Inbyggd i sviten**: utgående webhooks, CRM-synkronisering, utsändningsmejl, konfigurationsöverföring mellan test och produktion
 
 ## Tydliga gränser
 
-- BookingCheck säljer kapacitet. Det är ingen butik för fysiska varor.
-- Betalningar går genom dina egna Mollie-/Stripe-konton; medlen rör aldrig Nextcloud.
-- Granskningsposter kan bara tillföras.
+- BookingCheck säljer kapacitet. Den är ingen butik för fysiska varor.
+- Betalningar går via ert eget Mollie-/Stripe-konto; pengar rör aldrig Nextcloud.
+- Granskningsposter kan endast läggas till.
 - Deklarerade databaser: MySQL och PostgreSQL.
 
-## Feedback välkomnas
+## Feedback är välkommen
 
-Vi förbättrar den här appen med verklig användning. Felrapporter, friktioner och idéer hjälper. Öppna en GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-bookingcheck/issues) eller skriv till info@software-by-design.de. Er feedback formar direkt det vi bygger härnäst.
+Vi förbättrar den här appen med verklig användning. Felrapporter, ojämnheter och idéer hjälper. Öppna ett GitHub-ärende (https://github.com/aSoftwareByDesignRepository/nextcloud-bookingcheck/issues) eller skriv till info@software-by-design.de. Er feedback formar direkt det vi bygger härnäst.
 
 ## Krav
 
