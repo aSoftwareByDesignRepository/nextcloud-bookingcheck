@@ -9,7 +9,7 @@
  *     <span class="bck-file-drop__subtitle" id="NAME" data-file-drop-name
  *           role="status" aria-live="polite">or drag and drop here</span>
  *   </div>
- *   <input id="ID" type="file" class="bck-visually-hidden" tabindex="-1">
+ *   <input id="ID" type="file" class="bck-file-drop__input" tabindex="-1">
  *
  * Compact variant: any element with data-file-drop containing a
  * [data-file-drop-trigger] button + [data-file-drop-name] span. A <label>

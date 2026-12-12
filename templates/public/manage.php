@@ -184,7 +184,7 @@ $token = (string)($_['token'] ?? '');
 						<button type="button" class="bck-btn bck-btn--secondary" data-file-drop-trigger aria-labelledby="bck-up-file-label"><?php p($l->t('Choose file')); ?></button>
 						<span class="bck-file-pick__name" data-file-drop-name role="status" aria-live="polite"><?php p($l->t('No file chosen')); ?></span>
 					</span>
-					<input class="bck-visually-hidden" id="bck-up-file" name="file" type="file" required tabindex="-1">
+					<input class="bck-file-pick__input" id="bck-up-file" name="file" type="file" required tabindex="-1">
 				</div>
 				<p class="bck-field-error" role="alert" hidden></p>
 				<button type="submit" class="bck-btn bck-btn--primary"><?php p($l->t('Share file')); ?></button>

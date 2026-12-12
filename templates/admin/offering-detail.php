@@ -283,7 +283,7 @@ $oid = (int)($_['offeringId'] ?? 0);
 						<button type="button" class="bck-btn bck-btn--secondary" data-file-drop-trigger aria-labelledby="bck-mat-file-label"><?php p($l->t('Choose file')); ?></button>
 						<span class="bck-file-pick__name" data-file-drop-name role="status" aria-live="polite"><?php p($l->t('No file chosen')); ?></span>
 					</span>
-					<input class="bck-visually-hidden" id="bck-mat-file" name="file" type="file" required tabindex="-1">
+					<input class="bck-file-pick__input" id="bck-mat-file" name="file" type="file" required tabindex="-1">
 				</div>
 				<p class="bck-field-error" role="alert" hidden></p>
 				<button type="submit" class="bck-btn bck-btn--secondary"><?php p($l->t('Upload')); ?></button>
@@ -335,7 +335,7 @@ $oid = (int)($_['offeringId'] ?? 0);
 					<span class="bck-file-pick" data-file-drop data-file-drop-input="bck-bc-file">
 						<button type="button" class="bck-btn bck-btn--secondary" data-file-drop-trigger aria-labelledby="bck-bc-file-label" aria-describedby="bck-bc-file-hint"><?php p($l->t('Choose file')); ?></button>
 					</span>
-					<input class="bck-visually-hidden" id="bck-bc-file" name="attachment" type="file"
+					<input class="bck-file-pick__input" id="bck-bc-file" name="attachment" type="file"
 						accept=".pdf,.jpg,.jpeg,.png" aria-describedby="bck-bc-file-hint" tabindex="-1">
 					<p class="bck-field__hint" id="bck-bc-file-hint"><?php p($l->t('You are sending this file to all paid buyers.')); ?></p>
 					<p class="bck-field__hint" id="bck-bc-file-picked" hidden>
