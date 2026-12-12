@@ -11,7 +11,7 @@
 	<summary lang="fr">Vendez des places, des cours, des créneaux horaires et des billets dans votre Nextcloud avec paiement invité, paiements réels et facturation</summary>
 	<summary lang="es">Venda plazas, cursos, franjas horarias y entradas en su Nextcloud con pago de invitado, pagos reales y facturación.</summary>
 	<summary lang="it">Vendi posti, corsi, fasce orarie e biglietti: checkout ospite, pagamenti reali, fatturazione</summary>
-	<summary lang="nl">Verkoop plaatsen, cursussen, tijdsloten en tickets: gastcheckout, echte betalingen, facturatie</summary>
+	<summary lang="nl">Verkoop zitplaatsen, cursussen, tijdsloten en tickets in uw Nextcloud, met gastcheckout, echte betalingen en facturatie</summary>
 	<summary lang="pt">Venda lugares, cursos, horários e bilhetes: checkout de convidado, pagamentos reais, faturação</summary>
 	<summary lang="pt-br">Venda lugares, cursos, horários e ingressos: checkout de convidado, pagamentos reais, faturação</summary>
 	<summary lang="da">Sælg pladser, kurser, tidsintervaller og billetter: gæste-checkout, rigtige betalinger, fakturering</summary>
@@ -192,34 +192,34 @@ Miglioriamo questa app con l'uso reale. Segnalazioni di bug, attriti e idee aiut
 - Nextcloud 32–35 · PHP 8.2–8.5 · MySQL o PostgreSQL
 	]]></description>
 	<description lang="nl"><![CDATA[
-# Uw capaciteit. Uw checkout. Uw data.
+# Verkoop boekbare capaciteit met checkout en betalingen op uw eigen server
 
-BookingCheck maakt van Nextcloud een handelssysteem voor boekbare capaciteit: eenmalige events, terugkerende cursusreeksen en boekbare tijdsloten met atomische stoelreservering, gastcheckout (geen account nodig), Mollie-/Stripe-betalingen, gatloze facturatie met creditnota's, QR-tickets en een deelnemersportaal per e-mailcode.
+Verkoop met BookingCheck eenmalige evenementen, terugkerende cursusreeksen en boekbare tijdsloten vanuit uw Nextcloud, met atomische reservering van zitplaatsen, gastcheckout (geen account nodig), betalingen via Mollie en Stripe, sluitende facturatie met creditnota’s, QR-tickets en een deelnemersportaal met een eenmalige code per e-mail.
 
-De data van uw klanten blijft op uw server. Geen commissie per ticket, geen externe deelnemersdatabase.
+Houd de gegevens van uw klanten op uw server, zonder commissie per ticket en zonder externe database met deelnemersgegevens.
 
-**Gratis webapp** (AGPL-3.0-or-later). De officiële Android-companions (Manager &amp; Scan) zijn gelicenseerde add-ons (seats).
+Gebruik de webapp gratis — geen licentiekosten (AGPL-3.0-or-later). De officiële Android-apps (Manager & Scan) zijn gelicentieerde add-ons (seats).
 
-## Waarom organisatoren het installeren
+## Waarom organisatoren de app installeren
 
-- **Verkoop alles met een zitplaats**: eenmalige events, cursusreeksen, tijdsloten; capaciteit met atomische reservering, nooit oververkocht
-- **Gastcheckout die converteert**: kopers boeken zonder Nextcloud-account; e-mailcode-portaal om hun bestelling te beheren
-- **Echte betalingen**: Mollie en Stripe met webhook-bevestigde status, terugbetalingen, vouchers en promocodes
-- **Boeken die sluiten**: gatloze factuurnummering met creditnota's, e-factuur-output en DATEV-compatibele export
-- **Eventdag gedekt**: QR-tickets, wallet-passes, check-in-scan, roster en walk-up-verkoop via de companion-apps
-- **Vraag opvangen**: wachtlijst met automatische plaatsaanbiedingen, reviews, embed-widget voor uw eigen site, ICS-feeds
-- **Suite-natief**: uitgaande webhooks, CRM-sync, broadcast-mails, config-transfer tussen test en prod
+- **Verkoop alles in de vorm van zitplaatsen**: eenmalige evenementen, terugkerende cursusreeksen en boekbare tijdsloten; capaciteit met atomische reservering, nooit oververkocht
+- **Laat kopers afrekenen als gast**: kopers boeken zonder Nextcloud-account; een portaal met een eenmalige code per e-mail om hun bestelling daarna te beheren
+- **Ontvang echte betalingen**: via Mollie en Stripe, met door webhooks bevestigde status, terugbetalingen, vouchers en promocodes
+- **Sluit uw administratie netjes af**: sluitende factuurnummering met creditnota’s, e-factuuruitvoer en een DATEV-compatibele export
+- **Dek de dag van het evenement af**: QR-tickets, walletpassen, scannen voor check-in, deelnemerslijst en verkoop aan de deur via de mobiele apps
+- **Vang de vraag op**: wachtlijst met automatische aanbiedingen van zitplaatsen, reviews, een embedwidget voor uw eigen website en ICS-feeds
+- **Koppel naadloos aan de suite**: uitgaande webhooks, CRM-synchronisatie, broadcastmails en configuratieoverdracht tussen test en productie
 
 ## Duidelijke grenzen
 
 - BookingCheck verkoopt capaciteit. Het is geen winkel voor fysieke goederen.
-- Betalingen lopen via uw eigen Mollie-/Stripe-accounts; gelden raken Nextcloud nooit.
-- Auditvermeldingen zijn alleen-toevoegend.
-- Verklaarde databases: MySQL en PostgreSQL.
+- Betalingen lopen via uw eigen Mollie- en Stripe-accounts; gelden raken Nextcloud nooit.
+- Auditvermeldingen kunnen alleen worden toegevoegd.
+- Gedeclareerde databases: MySQL en PostgreSQL.
 
 ## Feedback welkom
 
-We verbeteren deze app met gebruik in de praktijk. Bugrapporten, struikelpunten en ideeën helpen. Open een GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-bookingcheck/issues) of schrijf naar info@software-by-design.de. Uw feedback bepaalt mede wat we als volgende bouwen.
+Wij verbeteren deze app op basis van gebruik in de praktijk. Meldingen van fouten, onhandigheden en ideeën helpen ons vooruit. Open een GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-bookingcheck/issues) of schrijf naar info@software-by-design.de. Uw feedback bepaalt direct wat wij als volgende bouwen.
 
 ## Vereisten
 
