@@ -21,7 +21,7 @@
 	<summary lang="tr">Nextcloud'unuzda misafir ödemesi, gerçek ödemeler ve faturalandırmayla yerleri, kursları, zaman dilimlerini ve biletleri satın alın.</summary>
 	<summary lang="ru">Продавайте места, курсы, временные интервалы и билеты в вашем Nextcloud с гостевой покупкой, настоящими платежами и выставлением счетов.</summary>
 	<summary lang="zh-hans">销售您 Nextcloud 中的座位、课程、时段和门票，并提供游客结账、真实支付和开票</summary>
-	<summary lang="zh-hant">銷售座位、課程、時段和門票：遊客結賬、真實支付、開具發票</summary>
+	<summary lang="zh-hant">在您的 Nextcloud 中販售座位、課程、時段與票券，含訪客結帳、真實付款與開票</summary>
 	<description><![CDATA[
 # Sell bookable capacity with checkout and payments on your own server
 
@@ -465,34 +465,34 @@ Bu uygulamayı gerçek kullanım yoluyla geliştiriyoruz. Hata raporları, pür�
 - Nextcloud 32–35 · PHP 8.2–8.5 · MySQL или PostgreSQL
 	]]></description>
 	<description lang="zh-hant"><![CDATA[
-# 您的容量。您的收銀台。您的資料。
+# 在您自己的伺服器上以結帳與付款販售可預訂容量
 
-BookingCheck 把 Nextcloud 變成可售容量的交易系統：一次性活動、循環課程系列和可預訂時段，帶原子級座位預留、訪客結帳（無需帳戶）、Mollie/Stripe 收款、無縫發票編號與紅沖單、QR 門票，以及郵件一次性密碼的參與者入口。
+使用 BookingCheck，在您的 Nextcloud 中販售一次性活動、定期課程系列與可預訂時段，具原子式座位保留、訪客結帳（無需帳戶）、Mollie/Stripe 付款、無縫開票與貸項通知、QR 票券，以及電子郵件一次性密碼參加者入口。
 
-您客戶的資料留在您的伺服器上。沒有按票抽成，沒有第三方參與者資料庫。
+讓客戶資料留在您的伺服器上，無逐票佣金，也沒有第三方參加者資料庫。
 
-**免費網頁應用**（AGPL-3.0-or-later）。官方 Android companion（Manager 與 Scan）是付費席位外掛。
+使用網頁應用程式免費 — 無授權費（AGPL-3.0-or-later）。官方 Android 移動與終端應用（Manager 與 Scan）是需授權的附加元件（授權席位）。
 
 ## 主辦方為什麼安裝它
 
-- **賣任何座位形狀的東西**：單次活動、循環課程系列、可訂時段；原子段；原子預留的容量，絕不超售
-- **會轉化的訪客結帳**：買家無需 Nextcloud 帳戶即可下單；之後用郵件 OTP 入口管理訂單
-- **真實收款**：Mollie 與 Stripe，webhook 確認的狀態、退款、代金券與促銷碼
-- **對得上帳**：無縫發票編號含紅沖單，電子發票輸出和 DATEV 相容匯出
-- **活動當天也覆蓋**：QR 門票、錢包憑證、入場掃碼、名單和經 companion 應用的現場售票
-- **需求承接**：帶自動座位提供的候補名單、評價、嵌入您自己網站的小工具、ICS 訂閱
-- **套件原生**：出站 webhook、CRM 同步、廣播郵件、測試與正式環境之間的配置遷移
+- **販售任何座位形狀的產品**：單次活動、定期課程系列、可預訂時段；容量具原子式保留，絕不超售
+- **能完成轉換的訪客結帳**：買家不必有 Nextcloud 帳戶即可預訂；之後可透過電子郵件一次性密碼入口管理訂單
+- **真實付款**：Mollie 與 Stripe，狀態由 webhook 確認，含退款、代金券與促銷代碼
+- **能結清的帳務**：無縫發票編號，含貸項通知、電子發票輸出與符合 DATEV 的匯出
+- **涵蓋活動當天**：QR 票券、錢包通行證、報到掃描、名單與透過移動與終端應用進行的現場售票
+- **掌握需求**：候補清單會自動提供座位、評論、供您自己網站嵌入的小工具、ICS 訂閱源
+- **套件原生支援**：外送 webhook、CRM 同步、廣播郵件、測試與正式環境之間的設定移轉
 
 ## 明確邊界
 
-- BookingCheck 賣的是容量。它不是實體商品商店。
-- 收款走您自己的 Mollie/Stripe 帳戶；資金從不接觸 Nextcloud。
+- BookingCheck 販售容量，不是實體商品商店。
+- 付款透過您自己的 Mollie/Stripe 帳戶進行；資金絕不接觸 Nextcloud。
 - 稽核條目僅附加。
-- 聲明的資料庫：MySQL 和 PostgreSQL。
+- 已宣告的資料庫：MySQL 與 PostgreSQL。
 
 ## 歡迎回饋
 
-我們用真實使用來改進這個應用。錯誤報告、粗糙之處和想法都有幫助。請在 GitHub 提 issue（https://github.com/aSoftwareByDesignRepository/nextcloud-bookingcheck/issues）或致信 info@software-by-design.de。您的回饋直接決定我們接下來做什麼。
+我們透過實際使用改進本應用程式。錯誤報告、粗糙之處與想法都很有幫助。請在 GitHub 開啟 Issue（https://github.com/aSoftwareByDesignRepository/nextcloud-bookingcheck/issues），或寫信給 info@software-by-design.de。您的回饋直接決定我們接下來打造的內容。
 
 ## 環境需求
 
