@@ -8,7 +8,7 @@
 	<name>BookingCheck</name>
 <summary>Sell seats, courses, timeslots and tickets in your Nextcloud with guest checkout, real payments and invoicing</summary>
 	<summary lang="de">Verkaufen Sie Plätze, Kurse, Zeitfenster und Tickets direkt in Ihrer Nextcloud – mit Gäste-Checkout, echten Zahlungen und Rechnungsstellung</summary>
-	<summary lang="fr">Vendez places, cours, créneaux et billets: paiement invité, vrais paiements, facturation</summary>
+	<summary lang="fr">Vendez des places, des cours, des créneaux horaires et des billets dans votre Nextcloud avec paiement invité, paiements réels et facturation</summary>
 	<summary lang="es">Vende plazas, cursos, franjas y entradas: pago de invitado, pagos reales, facturación</summary>
 	<summary lang="it">Vendi posti, corsi, fasce orarie e biglietti: checkout ospite, pagamenti reali, fatturazione</summary>
 	<summary lang="nl">Verkoop plaatsen, cursussen, tijdsloten en tickets: gastcheckout, echte betalingen, facturatie</summary>
@@ -90,34 +90,34 @@ Wir verbessern diese App mit Rückmeldungen aus der Praxis. Fehlerberichte, Stol
 - Nextcloud 32–35 · PHP 8.2–8.5 · MySQL oder PostgreSQL
 	]]></description>
 	<description lang="fr"><![CDATA[
-# Votre capacité. Votre paiement. Vos données.
+# Vendez votre capacité réservable avec paiement et encaissement sur votre propre serveur.
 
-BookingCheck transforme Nextcloud en système de commerce de capacité réservable : événements uniques, séries de cours récurrentes et créneaux réservables avec réservation de sièges atomique, paiement invité (sans compte), paiements Mollie/Stripe, facturation sans trou avec avoirs, billets QR et portail participant par code e-mail.
+Utilisez BookingCheck pour vendre des événements uniques, des séries de cours récurrentes et des créneaux horaires réservables depuis votre Nextcloud, avec réservation atomique des places, paiement invité (sans compte nécessaire), paiements Mollie/Stripe, facturation sans trou avec avoirs, billets QR et un portail participants par code e-mail (OTP).
 
-Les données de vos clients restent sur votre serveur. Pas de commission par billet, pas de base de données de participants chez un tiers.
+Conservez les données de vos clients sur votre serveur, sans commission par billet et sans base de participants chez un tiers.
 
-**Application web gratuite** (AGPL-3.0-or-later). Les compagnons Android officiels (Manager &amp; Scan) sont des modules sous licence (sièges).
+Utilisez l’application web gratuitement — sans frais de licence (AGPL-3.0-or-later). Les applications Android officielles compagnons (Manager &amp; Scan) sont des modules sous licence (par siège).
 
-## Pourquoi les organisateurs l'installent
+## Pourquoi les organisateurs l’installent
 
-- **Vendre tout ce qui a un siège**: événements uniques, séries de cours, créneaux ; capacité à réservation atomique, jamais survendue
-- **Un paiement invité qui convertit**: les acheteurs réservent sans compte Nextcloud ; portail par code e-mail pour gérer leur commande
-- **De vrais paiements**: Mollie et Stripe avec état confirmé par webhook, remboursements, bons et codes promo
-- **Des livres qui se ferment**: numérotation de factures sans trou avec avoirs, sortie e-facture et export compatible DATEV
-- **Le jour J couvert**: billets QR, passes wallet, scan d'entrée, roster et ventes sur place via les apps compagnons
-- **Capturer la demande**: liste d'attente avec offres de places automatiques, avis, widget d'intégration pour votre site, flux ICS
-- **Natif de la suite**: webhooks sortants, sync CRM, mails broadcast, transfert de config entre test et prod
+- **Vendez tout ce qui a la forme d’une place** : événements uniques, séries de cours récurrentes, créneaux horaires réservables ; capacité à réservation atomique, jamais survendue
+- **Un paiement invité qui convertit** : les acheteurs réservent sans compte Nextcloud ; portail par code e-mail (OTP) pour gérer ensuite leur commande
+- **De vrais paiements** : Mollie et Stripe avec état confirmé par webhook, remboursements, bons et codes promo
+- **Des livres qui se ferment** : numérotation de factures sans trou avec avoirs, sortie e-facture et export compatible DATEV
+- **Le jour de l’événement couvert** : billets QR, laissez-passer wallet, scan d’entrée, liste des participants et ventes sur place via les applications compagnons
+- **Capturez la demande** : liste d’attente avec offres automatiques de places, avis, widget d’intégration pour votre propre site, flux ICS
+- **Natif de la suite** : webhooks sortants, synchronisation CRM, e-mails de diffusion, transfert de configuration entre test et production
 
 ## Limites claires
 
-- BookingCheck vend de la capacité. Ce n'est pas une boutique de biens physiques.
+- BookingCheck vend de la capacité. Ce n’est pas une boutique de biens physiques.
 - Les paiements passent par vos propres comptes Mollie/Stripe ; les fonds ne touchent jamais Nextcloud.
-- Les entrées d'audit sont en ajout seul.
+- Les entrées d’audit sont en ajout seulement.
 - Bases de données déclarées : MySQL et PostgreSQL.
 
 ## Vos retours sont les bienvenus
 
-Nous améliorons cette app grâce à votre usage réel. Bugs, frictions et idées aident. Ouvrez une GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-bookingcheck/issues) ou écrivez à info@software-by-design.de. Vos retours façonnent directement la suite.
+Nous améliorons cette application grâce à l’usage réel. Les rapports de bugs, les aspérités et les idées aident. Ouvrez une GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-bookingcheck/issues) ou écrivez à info@software-by-design.de. Vos retours façonnent directement la suite.
 
 ## Prérequis
 
