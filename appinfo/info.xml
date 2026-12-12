@@ -17,7 +17,7 @@
 	<summary lang="da">Sælg pladser, kurser, tidsintervaller og billetter: gæste-checkout, rigtige betalinger, fakturering</summary>
 	<summary lang="sv">Sälj platser, kurser, tidsluckor och biljetter: gästkassa, riktiga betalningar, fakturering</summary>
 	<summary lang="nb">Selg plasser, kurs, tidspunkt og billetter: gjestekasse, ekte betalinger, fakturering</summary>
-	<summary lang="pl">Sprzedawaj miejsca, kursy, terminy i bilety: kasa gościnna, prawdziwe płatności, fakturowanie</summary>
+	<summary lang="pl">Proszę sprzedawać miejsca, kursy, przedziały czasowe i bilety w Państwa Nextcloud dzięki finalizacji zakupu przez gości, rzeczywistym płatnościom i fakturowaniu.</summary>
 	<summary lang="tr">Koltuk, kurs, zaman aralığı ve bilet satın: misafir ödemesi, gerçek ödemeler, faturalama</summary>
 	<summary lang="ru">Продавайте места, курсы, слоты и билеты: гостевая оплата, реальные платежи, счета</summary>
 	<summary lang="zh-hans">销售座位、课程、时段和门票：游客结账、真实支付、开具发票</summary>
@@ -362,34 +362,34 @@ Vi forbedrer denne appen med bruk i praksis. Feilrapporter, friksjoner og idéer
 - Nextcloud 32–35 · PHP 8.2–8.5 · MySQL eller PostgreSQL
 	]]></description>
 	<description lang="pl"><![CDATA[
-# Twoja pojemność. Twoja kasa. Twoje dane.
+# Sprzedaż rezerwowalnej pojemności z finalizacją zakupu i płatnościami na Państwa własnym serwerze
 
-BookingCheck zamienia Nextcloud w system sprzedaży rezerwowalnej pojemności: jednorazowe wydarzenia, cykliczne serie kursów i rezerwowalne terminy z atomową rezerwacją miejsc, kasa gościnna (bez konta), płatności Mollie/Stripe, szczelne fakturowanie z notami kredytowymi, bilety QR i portal uczestnika na kod e-mail.
+Proszę używać BookingCheck do sprzedaży wydarzeń jednorazowych, cyklicznych serii kursów i rezerwowalnych przedziałów czasowych z Państwa Nextcloud, z atomową rezerwacją miejsc, finalizacją zakupu przez gości (bez konta), płatnościami Mollie/Stripe, bezlukowym fakturowaniem z notami kredytowymi, biletami QR oraz portalem uczestnika opartym na jednorazowym kodzie e-mail.
 
-Dane Twoich klientów zostają na Twoim serwerze, bez prowizji od biletu, bez obcej bazy uczestników.
+Dane klientów pozostają na Państwa serwerze, bez prowizji od biletu i bez bazy uczestników prowadzonej przez podmiot trzeci.
 
-**Darmowa aplikacja webowa** (AGPL-3.0-or-later). Oficjalni towarzysze Android (Manager &amp; Scan) są licencjonowanymi dodatkami (miejsca).
+Proszę korzystać z aplikacji webowej bezpłatnie — bez opłaty licencyjnej (AGPL-3.0-or-later). Oficjalne aplikacje mobilne dla Androida (Manager &amp; Scan) są licencjonowanymi dodatkami (miejsca).
 
-## Dlaczego organizatorzy go instalują
+## Dlaczego organizatorzy instalują tę aplikację
 
-- **Sprzedawaj wszystko, co ma miejsce**: jednorazowe wydarzenia, serie kursów, terminy; pojemność z atomową rezerwacją, nigdy przesprzedana
-- **Kasa gościnna, która konwertuje**: kupujący rezerwują bez konta Nextcloud; portal na kod e-mail do zarządzania zamówieniem
-- **Prawdziwe płatności**: Mollie i Stripe ze statusem potwierdzanym webhookiem, zwroty, vouchery i kody promo
-- **Księgi, które się zamykają**: szczelna numeracja faktur z notami kredytowymi, e-faktura i eksport zgodny z DATEV
-- **Dzień wydarzenia pokryty**: bilety QR, przepustki wallet, skan wejścia, roster i sprzedaż przy drzwiach przez aplikacje towarzyszące
-- **Łap popyt**: lista oczekujących z automatycznymi ofertami miejsc, recenzje, widget do osadzenia na własnej stronie, feedy ICS
-- **Natywny dla pakietu**: webhooks wychodzące, sync CRM, maile broadcast, transfer konfiguracji między testem a prodem
+- **Sprzedaż dowolnej pojemności w formie miejsc**: pojedyncze wydarzenia, cykliczne serie kursów, rezerwowalne przedziały czasowe; pojemność z atomową rezerwacją, nigdy sprzedawana ponad limit
+- **Finalizacja zakupu przez gości, która zwiększa sprzedaż**: nabywcy rezerwują bez konta Nextcloud; portal z jednorazowym kodem e-mail do późniejszego zarządzania zamówieniem
+- **Rzeczywiste płatności**: Mollie i Stripe ze stanem potwierdzanym przez webhook, zwroty, vouchery i kody promocyjne
+- **Księgi, które się zamykają**: bezlukowa numeracja faktur z notami kredytowymi, wystawianie faktur elektronicznych i eksport zgodny z DATEV
+- **Obsługa dnia wydarzenia**: bilety QR, przepustki wallet, skanowanie przy wejściu, lista uczestników i sprzedaż przy drzwiach za pośrednictwem aplikacji mobilnych
+- **Zbieranie popytu**: lista oczekujących z automatycznymi ofertami miejsc, recenzje, widżet do osadzenia na własnej stronie internetowej, kanały ICS
+- **Integracja z pakietem aplikacji**: wychodzące webhooks, synchronizacja CRM, maile broadcast, transfer konfiguracji między środowiskiem testowym a produkcyjnym
 
-## Jasne granice
+## Jasne ograniczenia
 
-- BookingCheck sprzedaje pojemność. To nie sklep z towarami fizycznymi.
-- Płatności przechodzą przez Twoje własne konta Mollie/Stripe; środki nigdy nie dotykają Nextcloud.
-- Wpisy audytu są tylko dopisywane.
+- BookingCheck sprzedaje pojemność. Nie jest to sklep z towarami fizycznymi.
+- Płatności odbywają się za pośrednictwem własnych kont Mollie/Stripe; środki nigdy nie trafiają do Nextcloud.
+- Wpisy audytu są tylko dopisywane (append-only).
 - Zadeklarowane bazy danych: MySQL i PostgreSQL.
 
-## Feedback mile widziany
+## Zapraszamy do przesyłania opinii
 
-Ulepszamy tę aplikację dzięki realnemu użyciu. Zgłoszenia błędów, tarcia i pomysły pomagają. Otwórz GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-bookingcheck/issues) lub napisz na info@software-by-design.de. Wasza opinia bezpośrednio kształtuje to, co budujemy dalej.
+Rozwijamy tę aplikację na podstawie rzeczywistego zastosowania. Pomagają zgłoszenia błędów, niedogodności i pomysły. Proszę otworzyć GitHub Issue (https://github.com/aSoftwareByDesignRepository/nextcloud-bookingcheck/issues) lub napisać na adres info@software-by-design.de. Państwa opinie bezpośrednio kształtują to, co zbudujemy dalej.
 
 ## Wymagania
 
