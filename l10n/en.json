@@ -1315,5 +1315,6 @@
 		"— none —": "— none —",
 		"…applied per %% filled": "…applied per %% filled",
 		"← Back to your bookings": "← Back to your bookings"
-	}
+	},
+	"pluralForm": "nplurals=2; plural=(n != 1);"
 }
