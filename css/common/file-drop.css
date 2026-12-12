@@ -2,8 +2,8 @@
  * Shared component: apps/_shared/file-drop (synced — do not edit in-app).
  *
  * The native picker chrome is never user-facing (native_file_input_unstyled):
- * the real <input type="file"> stays clipped (.bck-file-drop__input /
- * .bck-file-pick__input) while a deliberate trigger does the job — a drop zone on import-style surfaces or
+ * the real <input type="file"> stays clipped (.bck-visually-hidden) while a
+ * deliberate trigger does the job — a drop zone on import-style surfaces or
  * a compact button+filename row for in-form fields. js/common/file-drop.js
  * self-wires zones marked [data-file-drop]. */
 
