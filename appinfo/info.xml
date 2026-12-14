@@ -7,7 +7,7 @@
 	<id>bookingcheck</id>
 	<name>BookingCheck</name>
 <summary>Sell seats, courses, timeslots and tickets in your Nextcloud with guest checkout, real payments and invoicing</summary>
-	<summary lang="de">Verkaufen Sie Plätze, Kurse, Zeitfenster und Tickets direkt in Ihrer Nextcloud – mit Gäste-Checkout, echten Zahlungen und Rechnungsstellung</summary>
+	<summary lang="de">Verkaufen Sie Plätze, Kurse, Zeitfenster und Tickets direkt in Ihrer Nextcloud, mit Gäste-Checkout, echten Zahlungen und Rechnungsstellung</summary>
 	<summary lang="fr">Vendez des places, des cours, des créneaux horaires et des billets dans votre Nextcloud avec paiement invité, paiements réels et facturation</summary>
 	<summary lang="es">Venda plazas, cursos, franjas horarias y entradas en su Nextcloud con pago de invitado, pagos reales y facturación.</summary>
 	<summary lang="it">Venda posti, corsi, fasce orarie e biglietti nella Sua Nextcloud con checkout ospiti, pagamenti reali e fatturazione.</summary>
@@ -29,7 +29,7 @@ Use BookingCheck to sell one-off events, recurring course series and bookable ti
 
 Keep your customers' data on your server, with no per-ticket commission and no third-party attendee database.
 
-Use the web app free of charge — no licence fee (AGPL-3.0-or-later). The official Android companions (Manager &amp; Scan) are licensed add-ons (seats).
+Use the web app free of charge: no licence fee (AGPL-3.0-or-later). The official Android companions (Manager &amp; Scan) are licensed add-ons (seats).
 
 ## Why organizers install it
 
@@ -56,7 +56,7 @@ We improve this app with real-world use. Bug reports, rough edges, and ideas hel
 
 - Nextcloud 32–35 · PHP 8.2–8.5 · MySQL or PostgreSQL]]></description>
 	<description lang="de"><![CDATA[
-# Verkaufen Sie Ihre Kapazität mit eigenem Checkout – Ihre Daten bleiben auf Ihrem Server.
+# Verkaufen Sie Ihre Kapazität mit eigenem Checkout. Ihre Daten bleiben auf Ihrem Server.
 
 BookingCheck macht Nextcloud zum Verkaufssystem für buchbare Kapazität: einmalige Events, wiederkehrende Kursreihen und buchbare Zeitfenster mit atomarer Platzreservierung, Gäste-Checkout (ohne Konto), Mollie-/Stripe-Zahlung, lückenloser Rechnungsstellung mit Storno, QR-Tickets und einem Teilnehmer-Portal per E-Mail-Code.
 
@@ -96,7 +96,7 @@ Utilisez BookingCheck pour vendre des événements uniques, des séries de cours
 
 Conservez les données de vos clients sur votre serveur, sans commission par billet et sans base de participants chez un tiers.
 
-Utilisez l’application web gratuitement — sans frais de licence (AGPL-3.0-or-later). Les applications Android officielles compagnons (Manager &amp; Scan) sont des modules sous licence (par siège).
+Utilisez l’application web gratuitement : sans frais de licence (AGPL-3.0-or-later). Les applications Android officielles compagnons (Manager &amp; Scan) sont des modules sous licence (par siège).
 
 ## Pourquoi les organisateurs l’installent
 
@@ -130,7 +130,7 @@ Utilice BookingCheck para vender eventos únicos, series de cursos recurrentes y
 
 Conserve los datos de sus clientes en su servidor, sin comisión por entrada y sin bases de datos de asistentes de terceros.
 
-Utilice la aplicación web sin coste — sin canon de licencia (AGPL-3.0-or-later). Las aplicaciones oficiales de Android (Manager y Scan) son complementos con licencia (por puesto).
+Utilice la aplicación web sin coste: sin canon de licencia (AGPL-3.0-or-later). Las aplicaciones oficiales de Android (Manager y Scan) son complementos con licencia (por puesto).
 
 ## Por qué los organizadores lo instalan
 
@@ -164,7 +164,7 @@ Utilizzi BookingCheck per vendere eventi singoli, serie di corsi ricorrenti e fa
 
 Conservi i dati dei Suoi clienti sul Suo server, senza commissioni per biglietto e senza un database di partecipanti presso terze parti.
 
-Utilizzi l’app web gratuitamente — nessuna quota di licenza (AGPL-3.0-or-later). I companion Android ufficiali (Manager &amp; Scan) sono componenti aggiuntivi soggetti a licenza (posti).
+Utilizzi l’app web gratuitamente: nessuna quota di licenza (AGPL-3.0-or-later). I companion Android ufficiali (Manager &amp; Scan) sono componenti aggiuntivi soggetti a licenza (posti).
 
 ## Perché gli organizzatori lo installano
 
@@ -198,7 +198,7 @@ Verkoop met BookingCheck eenmalige evenementen, terugkerende cursusreeksen en bo
 
 Houd de gegevens van uw klanten op uw server, zonder commissie per ticket en zonder externe database met deelnemersgegevens.
 
-Gebruik de webapp gratis — geen licentiekosten (AGPL-3.0-or-later). De officiële Android-apps (Manager & Scan) zijn gelicentieerde add-ons (seats).
+Gebruik de webapp gratis: geen licentiekosten (AGPL-3.0-or-later). De officiële Android-apps (Manager & Scan) zijn gelicentieerde add-ons (seats).
 
 ## Waarom organisatoren de app installeren
 
@@ -232,7 +232,7 @@ Utilizem o BookingCheck para vender eventos únicos, séries de cursos recorrent
 
 Mantenham os dados dos vossos clientes no vosso servidor, sem comissão por bilhete e sem base de dados de participantes em terceiros.
 
-Utilizem a aplicação web gratuitamente — sem taxa de licença (AGPL-3.0-or-later). As aplicações Android oficiais complementares (Manager &amp; Scan) são extensões licenciadas (lugares).
+Utilizem a aplicação web gratuitamente: sem taxa de licença (AGPL-3.0-or-later). As aplicações Android oficiais complementares (Manager &amp; Scan) são extensões licenciadas (lugares).
 
 ## Porque é que os organizadores o instalam
 
@@ -266,7 +266,7 @@ Brug BookingCheck til at sælge enkeltstående events, tilbagevendende kursusræ
 
 Hold Jeres kunders data på Jeres server, uden provision pr. billet og uden en deltagerdatabase hos tredjepart.
 
-Brug webappen gratis — ingen licensafgift (AGPL-3.0-or-later). De officielle Android-ledsagerapps (Manager &amp; Scan) er licensierede tillæg (licenspladser).
+Brug webappen gratis: ingen licensafgift (AGPL-3.0-or-later). De officielle Android-ledsagerapps (Manager &amp; Scan) er licensierede tillæg (licenspladser).
 
 ## Derfor installerer arrangører appen
 
@@ -300,7 +300,7 @@ Använd BookingCheck för att sälja engångsevenemang, återkommande kursserier
 
 Bevara era kunders data på er server, utan provision per biljett och utan deltagardatabas hos tredje part.
 
-Använd webbappen gratis — ingen licensavgift (AGPL-3.0-or-later). De officiella kompletterande Android-apparna (Manager &amp; Scan) är licensierade tillägg (platser).
+Använd webbappen gratis: ingen licensavgift (AGPL-3.0-or-later). De officiella kompletterande Android-apparna (Manager &amp; Scan) är licensierade tillägg (platser).
 
 ## Därför installerar arrangörer den
 
@@ -334,7 +334,7 @@ Bruk BookingCheck til å selge enkeltarrangementer, tilbakevendende kursserier o
 
 Hold kundenes data på deres server, uten provisjon per billett og uten en deltakerbasedatabase hos tredjepart.
 
-Bruk nettappen gratis — ingen lisensavgift (AGPL-3.0-or-later). De offisielle Android-appene (Manager &amp; Scan) er lisensierte tillegg (setelisenser).
+Bruk nettappen gratis: ingen lisensavgift (AGPL-3.0-or-later). De offisielle Android-appene (Manager &amp; Scan) er lisensierte tillegg (setelisenser).
 
 ## Derfor installerer arrangører den
 
@@ -368,7 +368,7 @@ Proszę używać BookingCheck do sprzedaży wydarzeń jednorazowych, cyklicznych
 
 Dane klientów pozostają na Państwa serwerze, bez prowizji od biletu i bez bazy uczestników prowadzonej przez podmiot trzeci.
 
-Proszę korzystać z aplikacji webowej bezpłatnie — bez opłaty licencyjnej (AGPL-3.0-or-later). Oficjalne aplikacje mobilne dla Androida (Manager &amp; Scan) są licencjonowanymi dodatkami (miejsca).
+Proszę korzystać z aplikacji webowej bezpłatnie: bez opłaty licencyjnej (AGPL-3.0-or-later). Oficjalne aplikacje mobilne dla Androida (Manager &amp; Scan) są licencjonowanymi dodatkami (miejsca).
 
 ## Dlaczego organizatorzy instalują tę aplikację
 
@@ -402,7 +402,7 @@ BookingCheck'i, tek seferlik etkinlikleri, yinelenen kurs serilerini ve rezerve 
 
 Müşterilerinizin verilerini sunucunuzda tutun; bilet başına komisyon yoktur ve katılımcı veritabanı üçüncü tarafta tutulmaz.
 
-Web uygulamasını ücretsiz kullanın — lisans ücreti yok (AGPL-3.0-or-later). Resmi Android mobil uygulamaları (Manager & Scan), lisans koltukları gerektiren lisanslı eklentilerdir.
+Web uygulamasını ücretsiz kullanın: lisans ücreti yok (AGPL-3.0-or-later). Resmi Android mobil uygulamaları (Manager & Scan), lisans koltukları gerektiren lisanslı eklentilerdir.
 
 ## Organizatörler neden kuruyor
 
@@ -437,7 +437,7 @@ Bu uygulamayı gerçek kullanım yoluyla geliştiriyoruz. Hata raporları, pür�
 
 Храните данные ваших клиентов на вашем сервере без комиссии за билет и без сторонней базы участников.
 
-Используйте веб-приложение бесплатно — без лицензионного сбора (AGPL-3.0-or-later). Официальные Android-приложения Manager и Scan — лицензируемые дополнения (лицензионные места).
+Используйте веб-приложение бесплатно: без лицензионного сбора (AGPL-3.0-or-later). Официальные Android-приложения Manager и Scan являются лицензируемыми дополнениями (лицензионными местами).
 
 ## Почему организаторы его устанавливают
 
@@ -471,7 +471,7 @@ Bu uygulamayı gerçek kullanım yoluyla geliştiriyoruz. Hata raporları, pür�
 
 讓客戶資料留在您的伺服器上，無逐票佣金，也沒有第三方參加者資料庫。
 
-使用網頁應用程式免費 — 無授權費（AGPL-3.0-or-later）。官方 Android 移動與終端應用（Manager 與 Scan）是需授權的附加元件（授權席位）。
+使用網頁應用程式免費，無授權費（AGPL-3.0-or-later）。官方 Android 移動與終端應用（Manager 與 Scan）是需授權的附加元件（授權席位）。
 
 ## 主辦方為什麼安裝它
 
@@ -505,7 +505,7 @@ Bu uygulamayı gerçek kullanım yoluyla geliştiriyoruz. Hata raporları, pür�
 
 将客户数据保存在您的服务器上，不按门票收取佣金，不使用第三方参加者数据库。
 
-免费使用网页应用 — 无许可证费（AGPL-3.0-or-later）。官方 Android 应用（Manager 与 Scan）是按许可席位授权的附加组件。
+免费使用网页应用，无许可证费（AGPL-3.0-or-later）。官方 Android 应用（Manager 与 Scan）是按许可席位授权的附加组件。
 
 ## 主办方为什么安装它
 

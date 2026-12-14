@@ -31,8 +31,25 @@
 	min-width: 0;
 }
 
-#app-content.bck-app .bck-page-stack > * {
+/* Reset flow-children margins for the stack rhythm — but never while a
+   child renders :modal: a top-layer <dialog> relies on UA/pack
+   margin:auto centering and this reset at higher specificity would pin
+   it to the viewport top-left (native_dialog_margin_reset_uncentered).
+   :not(:modal) keeps the reset for flow children only — a closed dialog
+   is display:none anyway. */
+#app-content.bck-app .bck-page-stack > *:not(:modal) {
 	margin: 0;
+}
+/* Same reset at the card rule's own specificity: shell-chrome carries
+   #content.app-bookingcheck #app-content .bck-card { margin-top } (two IDs),
+   which outranks the single-ID universal reset above — cards stacked
+   directly in a page-stack then double-space (row-gap + margin-top,
+   atlas-rendered-surface card-sibling-margin, nachweischeck dashboard
+   2026-12-10). */
+#content.app-bookingcheck #app-content .bck-page-stack > .bck-card,
+#content.app-bookingcheck #app-content .bck-page-stack > .bck-section,
+#content.app-bookingcheck #app-content .bck-page-stack > .bck-filter-panel {
+	margin-top: 0;
 }
 
 /* ── Two-column page grid (admin stats, side-by-side cards) ─── */
