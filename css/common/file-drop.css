@@ -79,6 +79,13 @@
 	color: var(--color-main-text);
 	font-weight: 600;
 }
+/* Drag affordance on the compact variant: no zone border to light, so the
+   visible trigger button takes the hover/dragover cue instead. */
+.bck-file-pick.is-dragover [data-file-drop-trigger],
+.bck-file-pick.is-dragover .bck-btn {
+	border-color: var(--color-primary-element);
+	background: var(--color-background-hover);
+}
 
 /* Label-wrapped variant: the clipped input keeps tab order, so the zone's
    :focus-within must light the visible trigger (WCAG 2.4.7). */
@@ -91,6 +98,8 @@
 @media (forced-colors: active) {
 	.bck-file-drop { border-color: ButtonBorder; }
 	.bck-file-drop:hover, .bck-file-drop.is-dragover { border-color: Highlight; }
+	.bck-file-pick.is-dragover [data-file-drop-trigger],
+	.bck-file-pick.is-dragover .bck-btn { border-color: Highlight; }
 	.bck-file-pick__name { color: ButtonText; }
 }
 @media (prefers-reduced-motion: reduce) {
