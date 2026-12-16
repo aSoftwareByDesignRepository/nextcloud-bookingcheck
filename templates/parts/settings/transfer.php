@@ -13,6 +13,7 @@
 $isSystemAdmin = !empty($_['isSystemAdmin']);
 $lastReceipt = is_array($_['transferLastReceipt'] ?? null) ? $_['transferLastReceipt'] : null;
 ?>
+<div class="bck-page-stack">
 <section class="bck-card bck-section" aria-labelledby="bck-xfer-export-h" id="bck-transfer-export-card">
 	<header class="bck-section__header">
 		<div>
@@ -120,6 +121,7 @@ $lastReceipt = is_array($_['transferLastReceipt'] ?? null) ? $_['transferLastRec
 		<div id="bck-transfer-import-status" class="bck-form-row__hint" role="status" aria-live="polite"></div>
 	</form>
 </section>
+</div>
 
 <dialog id="bck-transfer-report" class="bck-dialog bck-transfer-report" aria-labelledby="bck-transfer-report-h">
 	<div class="bck-dialog__body">
