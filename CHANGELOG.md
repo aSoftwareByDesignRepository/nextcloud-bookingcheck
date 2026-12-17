@@ -5,6 +5,58 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.10.7 - 2026-12-17
+
+### Fixed
+
+- resync self-contained dropzone focus ring
+- remove punctuation dashes and stack margin leak
+- complete and fix Chinese (zh_CN/zh_TW) translations
+- use loaded clipped input classes
+- catalog file picker transfer strings
+- align metadata contracts
+- canonical file-upload controls + resynced packs
+- allow occ app:remove in UninstallRepairFlow (pack sync)
+- finish buyer picker catalogs and static contract
+- harden booking envelope verification
+
+### Added
+
+- fill store descriptions + summaries to 15 locales
+- seller brand line on public pages (Tier-1) + deployed-tree guard update
+- deployed-tree pre-migration gate + license-page resync
+- previous-buyer picker in manual booking (FM-01/FM-03)
+
+### Changed
+
+- sync pending worktree changes
+- resync config-transfer
+- commit pending worktree changes
+- resync app-feedback, config-transfer and support-us consumer copies
+- import table catalog in backup integrity test
+- resync file-drop css + app.css fix + store metadata
+- resync config-transfer hidden-input pin
+- resync config-transfer disclosure affordance
+- resync shared engine (apply locks released post-commit, REPLACE wipe in locked window)
+- rewrite ZH-Hant app-store texts (summary/description)
+- rewrite ZH app-store texts (summary/description)
+- rewrite RU app-store texts (summary/description)
+- rewrite TR app-store texts (summary/description)
+- rewrite NB app-store texts (summary/description)
+- rewrite DA app-store texts (summary/description)
+- rewrite SV app-store texts (summary/description)
+- rewrite PT app-store texts (summary/description)
+- rewrite PL app-store texts (summary/description)
+- rewrite IT app-store texts (summary/description)
+- rewrite NL app-store texts (summary/description)
+- rewrite ES app-store texts (summary/description)
+- keep synced file-drop pack verbatim
+- rewrite FR app-store texts (summary/description)
+- rewrite DE+EN app-store texts (summary/description)
+- register harmonization — cohort-aligned address forms, key-order sync
+- changelog 0.10.6 — manual booking, roster CSV, broadcast attachments
+- prove manual-order cancellation correction
+
 ## Unreleased
 
 ### Added (whitelabel Tier-1, suite/whitelabel-2026-11-05 — 2026-12-11)
