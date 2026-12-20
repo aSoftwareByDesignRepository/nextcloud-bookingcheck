@@ -334,7 +334,7 @@
 	padding-right: max(var(--bck-space-5), env(safe-area-inset-right, 0px));
 	padding-bottom: max(var(--bck-space-7), env(safe-area-inset-bottom, 0px));
 	box-sizing: border-box;
-}
+	flex-shrink: 0;}
 #app-content.bck-app--dashboard .bck-dashboard-alerts .bck-callout {
 	margin: 0;
 }

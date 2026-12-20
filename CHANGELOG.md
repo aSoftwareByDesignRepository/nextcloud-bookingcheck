@@ -5,6 +5,67 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.10.9 - 2026-12-20
+
+### Fixed
+
+- Release packaging: bundled runtime assets (`js/vendor`, `css/vendor`, public docs) are no longer dropped from the archive; the build now fails if any runtime file is missing.
+- trim summaries to app store 128-char XSD limit
+- resync self-contained dropzone focus ring
+- remove punctuation dashes and stack margin leak
+- complete and fix Chinese (zh_CN/zh_TW) translations
+- use loaded clipped input classes
+- catalog file picker transfer strings
+- align metadata contracts
+- canonical file-upload controls + resynced packs
+- allow occ app:remove in UninstallRepairFlow (pack sync)
+- finish buyer picker catalogs and static contract
+
+### Added
+
+- fill store descriptions + summaries to 15 locales
+- seller brand line on public pages (Tier-1) + deployed-tree guard update
+- deployed-tree pre-migration gate + license-page resync
+
+### Changed
+
+- resync contract test (architecture-tolerant shell asset check)
+- sync pending worktree changes
+- resync config-transfer
+- commit pending worktree changes
+- resync app-feedback, config-transfer and support-us consumer copies
+- import table catalog in backup integrity test
+- resync file-drop css + app.css fix + store metadata
+- resync config-transfer hidden-input pin
+- resync config-transfer disclosure affordance
+- resync shared engine (apply locks released post-commit, REPLACE wipe in locked window)
+- rewrite ZH-Hant app-store texts (summary/description)
+- rewrite ZH app-store texts (summary/description)
+- rewrite RU app-store texts (summary/description)
+- rewrite TR app-store texts (summary/description)
+- rewrite NB app-store texts (summary/description)
+- rewrite DA app-store texts (summary/description)
+- rewrite SV app-store texts (summary/description)
+- rewrite PT app-store texts (summary/description)
+- rewrite PL app-store texts (summary/description)
+- rewrite IT app-store texts (summary/description)
+- rewrite NL app-store texts (summary/description)
+- rewrite ES app-store texts (summary/description)
+- keep synced file-drop pack verbatim
+- rewrite FR app-store texts (summary/description)
+- rewrite DE+EN app-store texts (summary/description)
+- register harmonization — cohort-aligned address forms, key-order sync
+
+## 0.10.8 - 2026-12-17
+
+### Fixed
+
+- trim summaries to app store 128-char XSD limit
+
+### Changed
+
+- resync contract test (architecture-tolerant shell asset check)
+
 ## 0.10.7 - 2026-12-17
 
 ### Fixed

@@ -532,7 +532,7 @@ BookingCheck 在您的 Nextcloud 中販售一次性活動、定期課程系列�
 
 - Nextcloud 32–35 · PHP 8.2–8.5 · MySQL 或 PostgreSQL
 	]]></description>
-	<version>0.10.7</version>
+	<version>0.10.9</version>
 	<licence>AGPL-3.0-or-later</licence>
 	<author mail="info@software-by-design.de" homepage="https://nextcloud.software-by-design.de">Software by Design GbR</author>
 	<namespace>BookingCheck</namespace>
