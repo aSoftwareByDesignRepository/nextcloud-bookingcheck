@@ -4,6 +4,7 @@
    self-contained even in apps whose own CSS names them differently. */
 .bck-section__header { margin: 0 0 var(--bck-space-4, 16px); }
 .bck-section__sub { color: var(--color-text-maxcontrast, #6b6b6b); margin: var(--bck-space-1, 4px) 0 0; }
+.bck-callout .bck-section__sub { color: var(--bck-muted-on-tint, color-mix(in srgb, var(--color-text-maxcontrast) 55%, var(--color-main-text))); }
 .bck-form-row { margin: 0 0 var(--bck-space-4, 16px); }
 /* The transfer forms are wrap-flex containers at ≥1024 and column stacks
    below (.bck-form is app css). Direct children are flex items — and a
