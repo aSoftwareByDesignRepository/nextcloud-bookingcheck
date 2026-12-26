@@ -96,6 +96,7 @@ class EmailQueueJob extends TimedJob
 							['ref' => $att['ref']]);
 					}
 				}
+				// outbound-mail-guard:ok — drain-only worker; enqueue paths carry durable caps (EmailService::PER_EMAIL_HOURLY_CAP, BroadcastService MAX_PER_MINUTE/MAX_PER_DAY)
 				$this->mailer->send($message);
 				$this->outbox->markSent($id, $epoch);
 			} catch (\Throwable $e) {
