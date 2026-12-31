@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\BookingCheck\Service;
 
 use OCA\BookingCheck\Db\MailTplMapper;
+use OCP\IL10N;
 use OCP\L10N\IFactory;
 
 /**
@@ -66,8 +67,9 @@ class MailRenderer
 			],
 			'approval_request' => [
 				$l->t('New booking request — %s', [$ref]),
-				$l->t("A new booking request %s needs your approval.\nOpen BookingCheck → Orders.\n",
-					[$ref]),
+				self::buyerBlock($l, $p)
+					. $l->t("A new booking request %s needs your approval.\nOpen BookingCheck → Orders.\n",
+						[$ref]),
 			],
 			'approval_pending' => [
 				$l->t('Booking request received — %s', [$ref]),
@@ -122,6 +124,7 @@ class MailRenderer
 			'seller_order_paid' => [
 				$l->t('New paid booking — %s', [$ref]),
 				$l->t("Order %s was paid.\n", [$ref])
+					. self::buyerBlock($l, $p)
 					. (!empty($p['offering']) ? $l->t("Offering: %s\n", [self::head((string)$p['offering'])]) : '')
 					. (isset($p['amount']) ? $l->t("Amount: %s %s\n", [
 						number_format((float)$p['amount'], 2),
@@ -149,6 +152,36 @@ class MailRenderer
 			}
 		}
 		return [$subject, $body];
+	}
+
+	/**
+	 * Staff-mail buyer identity block, mirroring the Buyer/Company rows on
+	 * the staff order detail page: "Buyer: Name <email>" plus a Company
+	 * line when present. Empty parts are omitted so a missing buyer never
+	 * renders as "null"; every value is CR/LF-stripped like other body
+	 * interpolations (§9.9).
+	 *
+	 * @param array<string,mixed> $p
+	 */
+	private static function buyerBlock(IL10N $l, array $p): string
+	{
+		$name = self::head(trim((string)($p['buyer_name'] ?? '')));
+		$email = self::head(trim((string)($p['buyer_email'] ?? '')));
+		$company = self::head(trim((string)($p['buyer_company'] ?? '')));
+
+		$identity = $name;
+		if ($email !== '' && $email !== $name) {
+			$identity .= ($identity !== '' ? ' <' . $email . '>' : $email);
+		}
+
+		$block = '';
+		if ($identity !== '') {
+			$block .= $l->t('Buyer') . ': ' . $identity . "\n";
+		}
+		if ($company !== '') {
+			$block .= $l->t('Company') . ': ' . $company . "\n";
+		}
+		return $block;
 	}
 
 	/** Strip CR/LF from header-bound values (§9.9). */

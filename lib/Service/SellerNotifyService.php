@@ -73,6 +73,9 @@ class SellerNotifyService
 				'offering' => $offeringTitle,
 				'amount' => (int)$order->getAmountCents() / 100,
 				'currency' => (string)$order->getCurrency(),
+				'buyer_name' => (string)$order->getBuyerName(),
+				'buyer_email' => (string)$order->getBuyerEmail(),
+				'buyer_company' => (string)($order->getBuyerCompany() ?? ''),
 				'test' => $isTest,
 			], capped: true);
 		} catch (\Throwable $e) {
