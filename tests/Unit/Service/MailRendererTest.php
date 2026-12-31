@@ -104,4 +104,49 @@ class MailRendererTest extends TestCase
 			'CR/LF must be stripped from every header-bound value');
 		self::assertStringContainsString('YogaBcc: evil@x', $body);
 	}
+
+	public function testApprovalRequestIncludesBuyerIdentity(): void
+	{
+		[, $body] = $this->renderer(null)->render('approval_request', [
+			'order_ref' => 'BCK-10',
+			'buyer_name' => 'Jane Buyer',
+			'buyer_email' => 'jane@example.com',
+			'buyer_company' => 'Acme GmbH',
+		], 'en');
+		self::assertStringContainsString('Buyer: Jane Buyer <jane@example.com>', $body);
+		self::assertStringContainsString('Company: Acme GmbH', $body);
+	}
+
+	public function testSellerPaidMailIncludesBuyerIdentity(): void
+	{
+		[, $body] = $this->renderer(null)->render('seller_order_paid', [
+			'order_ref' => 'BCK-11',
+			'amount' => 10,
+			'currency' => 'EUR',
+			'buyer_name' => 'Max Buyer',
+			'buyer_email' => 'max@example.test',
+		], 'en');
+		self::assertStringContainsString('Buyer: Max Buyer <max@example.test>', $body);
+	}
+
+	public function testBuyerBlockOmittedWhenIdentityEmpty(): void
+	{
+		[, $body] = $this->renderer(null)->render('approval_request', [
+			'order_ref' => 'BCK-12',
+		], 'en');
+		self::assertStringNotContainsString('Buyer:', $body);
+		self::assertStringNotContainsString('Company:', $body);
+	}
+
+	public function testBuyerIdentityStripsCrlf(): void
+	{
+		[, $body] = $this->renderer(null)->render('approval_request', [
+			'order_ref' => 'BCK-13',
+			'buyer_name' => "Jane\r\nBcc: evil@x",
+			'buyer_email' => "jane@example.com\nCc: z@x",
+		], 'en');
+		self::assertStringNotContainsString("\r", $body);
+		self::assertStringNotContainsString("\nBcc:", $body);
+		self::assertStringContainsString('JaneBcc: evil@x', $body);
+	}
 }

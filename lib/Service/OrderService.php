@@ -262,7 +262,13 @@ class OrderService
 				$this->setStatusLocked($order, [self::ST_CREATED], self::ST_PENDING_APPROVAL,
 					$now->modify('+' . $this->settings->getInt('approval_hold_min', 4320) . ' minutes'));
 				$this->email->queue('approval_request', $this->settings->get('seller_email'), 'en',
-					['order_ref' => $order->getRef(), 'offering' => $offering->getTitle()]);
+					[
+						'order_ref' => $order->getRef(),
+						'offering' => $offering->getTitle(),
+						'buyer_name' => (string)$order->getBuyerName(),
+						'buyer_email' => (string)$order->getBuyerEmail(),
+						'buyer_company' => (string)($order->getBuyerCompany() ?? ''),
+					]);
 				if ($this->sellerNotify !== null) {
 					$this->sellerNotify->approvalNeeded($order, (string)$offering->getCreatedBy(),
 						(string)$offering->getTitle());
@@ -595,7 +601,13 @@ class OrderService
 				$this->setStatusLocked($order, [self::ST_CREATED], self::ST_PENDING_APPROVAL,
 					$now->modify('+' . $this->settings->getInt('approval_hold_min', 4320) . ' minutes'));
 				$this->email->queue('approval_request', $this->settings->get('seller_email'), 'en',
-					['order_ref' => $order->getRef(), 'offering' => $leadOffering->getTitle()]);
+					[
+						'order_ref' => $order->getRef(),
+						'offering' => $leadOffering->getTitle(),
+						'buyer_name' => (string)$order->getBuyerName(),
+						'buyer_email' => (string)$order->getBuyerEmail(),
+						'buyer_company' => (string)($order->getBuyerCompany() ?? ''),
+					]);
 				$this->email->queue('approval_pending', $order->getBuyerEmail(), $order->getBuyerLocale(),
 					['order_ref' => $order->getRef()]);
 				$action = 'approve';
